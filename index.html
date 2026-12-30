@@ -308,26 +308,34 @@
         </div>
       </div>
       <div class="ctrl-col couture-ctrl">
-        <div class="ctrl-label">바탕 원단 색</div>
-        <div class="swatches" id="couture-colors" role="listbox" aria-label="원단 색"></div>
-        <div class="ctrl-label">패턴 브러시 <small>옷 안쪽에만 그려져요</small></div>
-        <div class="tool-row" id="couture-patterns">
-          <button class="chip tool on" type="button" data-pat="stripe">〰️ 스트라이프</button>
-          <button class="chip tool" type="button" data-pat="dot">⚪ 도트</button>
-          <button class="chip tool" type="button" data-pat="free">🖌️ 자유 그리기</button>
+        <div class="ctrl-line">
+          <span class="ctrl-label">원단 색</span>
+          <div class="swatches" id="couture-colors" role="listbox" aria-label="원단 색"></div>
         </div>
-        <div class="ctrl-label">패턴 · 도장 색</div>
-        <div class="swatches" id="couture-paint" role="listbox" aria-label="패턴과 도장 색"></div>
-        <div class="ctrl-label">모양 도장 톡톡</div>
-        <div class="stamp-row" id="couture-stamps">
-          <button class="stamp-btn on" type="button" data-stamp="none" aria-label="도장 없이 그리기">✋</button>
-          <button class="stamp-btn" type="button" data-stamp="ribbon" aria-label="리본 도장">🎀</button>
-          <button class="stamp-btn" type="button" data-stamp="flower" aria-label="꽃 도장">🌸</button>
-          <button class="stamp-btn" type="button" data-stamp="heart" aria-label="하트 도장">💗</button>
-          <button class="stamp-btn" type="button" data-stamp="star" aria-label="별 도장">⭐</button>
-          <button class="stamp-btn" type="button" data-stamp="pearl" aria-label="진주 도장">⚪</button>
-          <button class="stamp-btn" type="button" data-stamp="eiffel" aria-label="에펠탑 도장">🗼</button>
-          <button class="stamp-btn" type="button" data-stamp="butterfly" aria-label="나비 도장">🦋</button>
+        <div class="ctrl-line">
+          <span class="ctrl-label">패턴</span>
+          <div class="tool-row" id="couture-patterns">
+            <button class="chip tool on" type="button" data-pat="stripe">〰️ 스트라이프</button>
+            <button class="chip tool" type="button" data-pat="dot">⚪ 도트</button>
+            <button class="chip tool" type="button" data-pat="free">🖌️ 자유 그리기</button>
+          </div>
+        </div>
+        <div class="ctrl-line">
+          <span class="ctrl-label">도장 색</span>
+          <div class="swatches" id="couture-paint" role="listbox" aria-label="패턴과 도장 색"></div>
+        </div>
+        <div class="ctrl-line">
+          <span class="ctrl-label">모양 도장</span>
+          <div class="stamp-row" id="couture-stamps">
+            <button class="stamp-btn on" type="button" data-stamp="none" aria-label="도장 없이 그리기">✋</button>
+            <button class="stamp-btn" type="button" data-stamp="ribbon" aria-label="리본 도장">🎀</button>
+            <button class="stamp-btn" type="button" data-stamp="flower" aria-label="꽃 도장">🌸</button>
+            <button class="stamp-btn" type="button" data-stamp="heart" aria-label="하트 도장">💗</button>
+            <button class="stamp-btn" type="button" data-stamp="star" aria-label="별 도장">⭐</button>
+            <button class="stamp-btn" type="button" data-stamp="pearl" aria-label="진주 도장">⚪</button>
+            <button class="stamp-btn" type="button" data-stamp="eiffel" aria-label="에펠탑 도장">🗼</button>
+            <button class="stamp-btn" type="button" data-stamp="butterfly" aria-label="나비 도장">🦋</button>
+          </div>
         </div>
         <div class="btn-row">
           <button id="couture-save" class="primary-btn" type="button">💾 완성 작품 저장</button>
@@ -355,6 +363,7 @@
           <div class="seg shop-level" id="shop-level">
             <button class="seg-btn" type="button" data-level="easy">쉬움 2×2</button>
             <button class="seg-btn on" type="button" data-level="normal">기본 3×3</button>
+            <button class="seg-btn" type="button" data-level="hard">어려움 4×4</button>
           </div>
           <div class="shop-stats">
             <span class="stat" id="shop-time">⏱️ 0:00</span>
@@ -367,16 +376,18 @@
           <div class="oc-grid" id="shop-order-grid" aria-label="주문 카드 배치"></div>
         </div>
 
-        <div class="gift-box" id="shop-box" style="--rb:#d9a24c">
-          <div class="gb-open-hint" id="shop-box-hint">빈 상자</div>
-          <div class="gb-body">
-            <div class="gb-grid" id="shop-box-grid"></div>
-          </div>
-          <div class="gb-lid" id="shop-lid" aria-hidden="true">
-            <div class="gb-lid-trim"></div>
-            <div class="gb-ribbon" id="shop-ribbon">
-              <span class="rb-v"></span><span class="rb-h"></span>
-              <span class="rb-bow"><i></i><b></b></span>
+        <div class="gift-wrap" id="shop-box-wrap">
+          <div class="gift-box" id="shop-box" style="--rb:#d9a24c">
+            <div class="gb-open-hint" id="shop-box-hint">빈 상자</div>
+            <div class="gb-body">
+              <div class="gb-grid" id="shop-box-grid"></div>
+            </div>
+            <div class="gb-lid" id="shop-lid" aria-hidden="true">
+              <div class="gb-lid-trim"></div>
+              <div class="gb-ribbon" id="shop-ribbon">
+                <span class="rb-v"></span><span class="rb-h"></span>
+                <span class="rb-bow"><i></i><b></b></span>
+              </div>
             </div>
           </div>
         </div>

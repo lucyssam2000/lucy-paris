@@ -125,6 +125,7 @@
   function setBg(mode){
     if(!BGS[mode]) return;
     S.bg = mode; applyBg(); LP.sfx.popSoft();
+    if(mode === 'mona') LP.toast('🖼️ 모나리자 가이드 선을 따라 그려 보세요!', 1800);
   }
   function setGuideOpacity(v){
     S.guideOpacity = LP.clamp(Number(v) || 0, 10, 100);
@@ -133,6 +134,7 @@
   function toggleGuide(){
     S.guideVisible = !S.guideVisible;
     guideImg.hidden = !S.guideVisible;
+    if(S.guideVisible) guideImg.style.opacity = String(S.guideOpacity / 100);
     guideToggle.textContent = S.guideVisible ? '👁️ 가이드 숨기기' : '👁️ 가이드 보기';
     guideToggle.classList.toggle('on', !S.guideVisible);
     guideToggle.setAttribute('aria-pressed', String(S.guideVisible));

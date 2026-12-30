@@ -325,7 +325,7 @@
   }
   function placeStamp(x, y){
     stampRnd = (stampRnd + 1) % 5;
-    drawStampShape(dctx, S.stamp, x, y, 82 + (stampRnd % 2) * 6);
+    drawStampShape(dctx, S.stamp, x, y, 88 + (stampRnd % 2) * 6);
     requestRender();
     LP.sfx.stamp();
     const r = canvas.getBoundingClientRect();
@@ -467,7 +467,7 @@
     decoCanvas = mk(); dctx = decoCanvas.getContext('2d');
     clipCanvas = mk(); cctx = clipCanvas.getContext('2d');
 
-    sc = Math.min(CW * 0.86 / 360, CH * 0.86 / 450);
+    sc = Math.min(CW * 0.92 / 360, CH * 0.92 / 450);
     ox = (CW - 360 * sc) / 2;
     oy = (CH - 450 * sc) / 2;
 

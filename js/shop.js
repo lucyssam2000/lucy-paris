@@ -1,6 +1,6 @@
 /* =========================================================
    🎁 디저트 기념품샵 — shop.js
-   1인용 파리 디저트 매칭 퍼즐 (2×2 쉬움 / 3×3 기본)
+   1인용 파리 디저트 매칭 퍼즐 (2×2 쉬움 / 3×3 기본 / 4×4 어려움)
    주문 카드대로 빈 파스텔 마블 상자에 담으면 →
    금테 뚜껑 스르륵 + 실크 리본 톡! + 따다닥 위글 + 금가루 +
    "파리 기념품 포장 완성! Bon Voyage 🇫🇷"
@@ -32,6 +32,7 @@
   let el = {};
   let timerIv = null, animTimers = [];
   let drag = null;
+  let ro = null;
 
   function shuffle(arr){
     const a = arr.slice();
@@ -51,17 +52,42 @@
     animTimers = [];
   }
   function later(fn, ms){ animTimers.push(setTimeout(fn, ms)); }
+  function levelClass(){ return S.n === 2 ? ' easy' : (S.n === 4 ? ' hard' : ''); }
+
+  /* ---------- 상자 크기: 남는 공간에 맞춰 정사각형으로 (잘림 없음) ---------- */
+  function layoutBox(){
+    if(!el.wrap || !el.box) return;
+    const r = el.wrap.getBoundingClientRect();
+    if(r.width < 20) return;
+    const size = Math.max(140, Math.min(r.width, r.height, 470));
+    const px = Math.floor(size) + 'px';
+    el.box.style.width = px;
+    el.box.style.height = px;
+  }
+  function scheduleLayout(){
+    requestAnimationFrame(layoutBox);
+    setTimeout(layoutBox, 40);
+  }
 
   /* ---------- 주문 카드 ---------- */
   function newOrder(){
     clearAnim();
     stopTimer();
-    S.n = S.level === 'easy' ? 2 : 3;
+    S.n = S.level === 'easy' ? 2 : (S.level === 'hard' ? 4 : 3);
     const count = S.n * S.n;
-    const picks = shuffle(DESSERTS).slice(0, count).map(d => d.id);
-    S.solution = picks.slice();
+    let picks;
+    if(count <= DESSERTS.length){
+      picks = shuffle(DESSERTS).slice(0, count).map(d => d.id);
+    } else {
+      // 4×4: 9종을 모두 담고, 7종을 한 번씩 더 담아 16칸 (중복 허용 · 칸마다 정확히 1:1 매칭)
+      const base = shuffle(DESSERTS).map(d => d.id);
+      const extra = shuffle(base).slice(0, count - base.length);
+      picks = base.concat(extra);
+    }
+    S.solution = shuffle(picks);
     S.filled = new Array(count).fill(null);
-    S.tray = shuffle(picks);
+    // 트레이: 칸 하나하나에 대응하는 고유 조각(uid). 같은 디저트가 2개면 조각도 2개.
+    S.tray = shuffle(S.solution.map((id, i) => ({ uid: i, id: id, used: false })));
     S.selected = null;
     S.startAt = 0; S.elapsed = 0; S.running = false; S.finished = false;
 
@@ -74,8 +100,11 @@
     const best = LP.store.get(bestKey(), 0);
     el.best.textContent = '🏆 ' + (best ? fmt(best) : '-');
 
-    el.orderGrid.classList.toggle('easy', S.n === 2);
-    el.boxGrid.classList.toggle('easy', S.n === 2);
+    el.orderGrid.className = 'oc-grid' + levelClass();
+    el.boxGrid.className = 'gb-grid' + levelClass();
+    el.tray.classList.toggle('hard', S.n === 4);
+    el.tray.classList.toggle('easy', S.n === 2);
+
     el.orderGrid.innerHTML = S.solution.map(id => {
       const d = BY_ID[id];
       return '<div class="oc-cell" title="' + d.name + '"><img src="' + d.src + '" alt="' + d.name + '" draggable="false"></div>';
@@ -83,11 +112,12 @@
     el.boxGrid.innerHTML = S.filled.map((_, i) =>
       '<button type="button" class="slot" data-slot="' + i + '" aria-label="' + (i + 1) + '번 칸"></button>'
     ).join('');
-    el.trayRow.innerHTML = S.tray.map(id => {
-      const d = BY_ID[id];
-      return '<button type="button" class="tray-item" data-id="' + id + '" aria-label="' + d.name + '"><img src="' + d.src + '" alt="" draggable="false"></button>';
+    el.trayRow.innerHTML = S.tray.map(t => {
+      const d = BY_ID[t.id];
+      return '<button type="button" class="tray-item" data-uid="' + t.uid + '" data-id="' + t.id + '" aria-label="' + d.name + '"><img src="' + d.src + '" alt="" draggable="false"></button>';
     }).join('');
     setRibbon(S.ribbon, true);
+    scheduleLayout();
   }
 
   /* ---------- 타이머 ---------- */
@@ -107,25 +137,27 @@
   }
 
   /* ---------- 선택 · 배치 ---------- */
-  function setSelected(id){
-    S.selected = (S.selected === id) ? null : id;
+  function setSelected(uid){
+    S.selected = (S.selected === uid) ? null : uid;
     el.trayRow.querySelectorAll('.tray-item').forEach(item => {
-      item.classList.toggle('sel', item.dataset.id === S.selected);
+      item.classList.toggle('sel', Number(item.dataset.uid) === S.selected);
     });
     LP.sfx.tick();
   }
-  function tryPlace(slotIdx, id){
+  function tryPlace(slotIdx, uid){
     if(S.finished || S.filled[slotIdx] != null) return;
-    if(S.solution[slotIdx] === id){
-      place(slotIdx, id);
+    const item = S.tray.find(t => t.uid === Number(uid));
+    if(!item || item.used) return;
+    if(S.solution[slotIdx] === item.id){
+      place(slotIdx, item);
     } else {
       wrong(slotIdx);
     }
   }
-  function place(slotIdx, id){
-    const d = BY_ID[id];
-    S.filled[slotIdx] = id;
-    if(!S.selected && S.tray.indexOf(id) < 0){} // noop
+  function place(slotIdx, item){
+    const d = BY_ID[item.id];
+    item.used = true;
+    S.filled[slotIdx] = item.id;
     S.selected = null;
     startTimer();
     const slotEl = el.boxGrid.querySelector('.slot[data-slot="' + slotIdx + '"]');
@@ -134,7 +166,7 @@
       slotEl.classList.add('filled');
       slotEl.innerHTML = '<img src="' + d.src + '" alt="' + d.name + '" draggable="false">';
     }
-    const trayItem = el.trayRow.querySelector('.tray-item[data-id="' + id + '"]');
+    const trayItem = el.trayRow.querySelector('.tray-item[data-uid="' + item.uid + '"]');
     if(trayItem){ trayItem.classList.remove('sel'); trayItem.classList.add('used'); }
     el.trayRow.querySelectorAll('.tray-item.sel').forEach(it => it.classList.remove('sel'));
     el.box.classList.add('started');
@@ -180,18 +212,19 @@
       LP.sfx.ding();
       goldDust();
       LP.sparks(el.box, el.box.clientWidth / 2, el.box.clientHeight * 0.4, 16, ['✨','🌟','⭐','💛','🎀']);
-    }, 960);
+    }, 760);
     later(() => {
       el.box.classList.add('wiggle');
       LP.sfx.tok();
       later(() => el.box.classList.remove('wiggle'), 640);
-    }, 1030);
+    }, 840);
     later(() => {
       LP.sfx.sparkle();
       el.finish.hidden = false;
       el.tray.hidden = true;
+      scheduleLayout();
       LP.toast('파리 기념품 포장 완성! Bon Voyage 🇫🇷', 2800);
-    }, 1380);
+    }, 1250);
   }
   function goldDust(){
     const w = el.box.clientWidth, h = el.box.clientHeight;
@@ -230,7 +263,7 @@
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     if(S.finished) return;
-    drag = { id: item.dataset.id, item: item, x: e.clientX, y: e.clientY, moved: false, ghost: null, over: null, pid: e.pointerId };
+    drag = { uid: Number(item.dataset.uid), id: item.dataset.id, item: item, x: e.clientX, y: e.clientY, moved: false, ghost: null, over: null, pid: e.pointerId };
     try{ el.trayRow.setPointerCapture(e.pointerId); }catch(err){}
   }
   function onTrayMove(e){
@@ -265,12 +298,12 @@
     if(d.ghost) d.ghost.remove();
     if(d.over) d.over.classList.remove('over');
     if(!d.moved){
-      setSelected(d.id);
+      setSelected(d.uid);
       return;
     }
     const s = slotUnder(e.clientX, e.clientY);
     if(s && !s.classList.contains('filled')){
-      tryPlace(Number(s.dataset.slot), d.id);
+      tryPlace(Number(s.dataset.slot), d.uid);
     }
   }
   function onSlotClick(e){
@@ -278,7 +311,7 @@
     if(!slot || S.finished) return;
     const i = Number(slot.dataset.slot);
     if(S.filled[i] != null) return;
-    if(!S.selected){
+    if(S.selected == null){
       LP.toast('트레이에서 디저트를 먼저 톡 골라 주세요! 🧺');
       return;
     }
@@ -358,6 +391,7 @@
     el.time = LP.$('shop-time');
     el.best = LP.$('shop-best');
     el.orderGrid = LP.$('shop-order-grid');
+    el.wrap = LP.$('shop-box-wrap');
     el.box = LP.$('shop-box');
     el.boxGrid = LP.$('shop-box-grid');
     el.lid = LP.$('shop-lid');
@@ -384,16 +418,23 @@
     el.trayRow.addEventListener('pointercancel', onTrayUp);
     el.trayRow.addEventListener('contextmenu', e => e.preventDefault());
 
+    if(typeof ResizeObserver !== 'undefined' && el.wrap){
+      ro = new ResizeObserver(() => layoutBox());
+      ro.observe(el.wrap);
+    }
+    window.addEventListener('resize', scheduleLayout);
+    window.addEventListener('orientationchange', () => setTimeout(scheduleLayout, 120));
+
     newOrder();
   }
 
   LP.rooms.shop = {
-    enter(){ LP.sound.ensure(); },
+    enter(){ LP.sound.ensure(); scheduleLayout(); },
     leave(){
       if(drag){ if(drag.ghost) drag.ghost.remove(); drag = null; }
     },
     state: S,
-    debug: { newOrder, complete, tryPlace, place, setRibbon }
+    debug: { newOrder, complete, tryPlace, place, setRibbon, layoutBox }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
