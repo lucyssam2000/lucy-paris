@@ -18,7 +18,11 @@
   const BGS = {
     eiffel: { src: 'assets/bg-eiffel-day.webp', name: '에펠탑', pos: 0.42 },
     seine: { src: 'assets/bg-seine-sunset.webp', name: '센 강 노을', pos: 0.50 },
-    cafe: { src: 'assets/bg-cafe-street.webp', name: '몽마르트 카페', pos: 0.52 }
+    cafe: { src: 'assets/bg-cafe-street.webp', name: '몽마르트 카페', pos: 0.52 },
+    boutique: { src: 'assets/bg-paris-boutique.webp', name: '파리 옷가게', pos: 0.46 },
+    boulangerie: { src: 'assets/bg-paris-boulangerie.webp', name: '파리 빵집', pos: 0.48 },
+    beauty: { src: 'assets/bg-paris-beauty.webp', name: '파리 화장품숍', pos: 0.46 },
+    terrace: { src: 'assets/bg-paris-cafe.webp', name: '파리 카페', pos: 0.50 }
   };
   const FILTERS = {
     morning: { name: '파리 아침', css: 'saturate(1.06) brightness(1.05) contrast(.97) sepia(.10) hue-rotate(-4deg)' },
@@ -663,6 +667,13 @@
     bdDirty = true; dirty = true;
     watchBg();
     document.querySelectorAll('#snap-bg .chip').forEach(c => c.classList.toggle('on', c.dataset.bg === bg));
+    // 모바일 가로 스크롤 줄에서 고른 배경 칩이 가운데로 오게 살살
+    const row = LP.$('snap-bg'), chip = row ? row.querySelector('[data-bg="' + bg + '"]') : null;
+    if(row && chip && row.scrollWidth > row.clientWidth + 4){
+      const rr = row.getBoundingClientRect(), cr = chip.getBoundingClientRect();
+      const left = row.scrollLeft + (cr.left - rr.left) - (rr.width - cr.width) / 2;
+      try{ row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); }catch(e){ row.scrollLeft = Math.max(0, left); }
+    }
     LP.sfx.popSoft();
   }
   function setFilter(f){
@@ -713,7 +724,7 @@
   }
   function setShootLabel(){
     if(!shootBtn) return;
-    shootBtn.textContent = S.frozen ? '🔄 다시 찍기' : '📸 찍기';
+    shootBtn.textContent = S.frozen ? '🔄 다시 찍기' : '📸 찰칵!';
     shootBtn.classList.toggle('retake', S.frozen);
   }
   function clearShot(silent){

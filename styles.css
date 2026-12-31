@@ -357,7 +357,7 @@ button:disabled{opacity:.42;cursor:default;}
   border:1.8px solid #fff;
 }
 .hub-rooms{
-  position:absolute;left:7%;right:7%;top:20%;bottom:10%;
+  position:absolute;left:7%;right:7%;top:19%;bottom:128px;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,.68fr);gap:10px;z-index:3;
 }
 .room-card{
@@ -382,8 +382,8 @@ button:disabled{opacity:.42;cursor:default;}
 .rc-emoji{font-size:clamp(34px,10.5vw,54px);line-height:1;filter:drop-shadow(0 2px 2px rgba(120,80,40,.18));}
 .rc-name{font-family:var(--jua);font-size:clamp(15px,4.2vw,20px);line-height:1.1;color:#4a3a30;letter-spacing:-.02em;}
 .rc-sub{font-size:10.5px;font-weight:700;color:#8b7767;line-height:1.15;letter-spacing:-.02em;}
-.hub-foot{position:absolute;bottom:42px;left:0;right:0;text-align:center;font-family:var(--jua);font-size:12.5px;color:#fff8ec;text-shadow:0 1px 4px rgba(40,25,10,.75);z-index:3;}
-.hub-copy{z-index:3;}
+.hub-foot{position:absolute;bottom:88px;left:0;right:0;padding:0 16px;text-align:center;font-family:var(--jua);font-size:12.5px;line-height:1.4;color:#fff8ec;text-shadow:0 1px 4px rgba(40,25,10,.75);z-index:3;}
+.hub-copy{bottom:24px;gap:2px;line-height:1.42;z-index:3;}
 
 /* =========================================================
    3. 방 공통
@@ -481,6 +481,25 @@ button:disabled{opacity:.42;cursor:default;}
 .snap-grid{display:flex;flex-direction:column;align-items:center;gap:6px;height:auto;min-height:100%;}
 .snap-grid .stage-col{flex:none;justify-content:flex-start;width:100%;}
 .snap-grid .ctrl-col{width:100%;flex:none;}
+/* 📸 찰칵! 셔터 독 — 뷰파인더 바로 아래! 스크롤하면 상단에 착 붙어 따라옵니다 */
+.snap-dock{
+  position:sticky;top:4px;z-index:13;
+  display:flex;align-items:stretch;gap:5px;width:min(100%,342px);margin:0 auto;padding:5px;border-radius:20px;
+  background:rgba(255,251,244,.96);border:1.6px solid #fff;
+  box-shadow:0 4px 0 rgba(120,90,60,.14),0 10px 22px rgba(60,40,20,.20);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.snap-dock .shoot-btn{flex:1.5 1 0;font-size:15.5px;padding:11px 8px 10px;border-radius:15px;min-height:46px;}
+.snap-dock .ghost-btn{flex:1 1 0;font-size:11.5px;padding:9px 4px 8px;border-radius:15px;min-width:0;}
+/* 파리 배경 7종: 모바일에선 한 줄로 옆으로 밀어 보기 */
+.snap-bgrow{
+  justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:5px;padding:1px 2px 5px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 20px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 20px),transparent 100%);
+}
+.snap-bgrow::-webkit-scrollbar{display:none;}
+.snap-bgrow .chip{flex:none;scroll-snap-align:center;}
 .snap-card{
   position:relative;width:min(100%, 342px);aspect-ratio:900/1125;
   border-radius:20px;overflow:hidden;background:#efe6d8;
@@ -553,19 +572,20 @@ button:disabled{opacity:.42;cursor:default;}
 .art-actions .primary-btn{font-size:12.5px;padding:10px 12px 9px;flex:0 1 auto;border-radius:14px;}
 
 /* ---------- 오뜨꾸뛰르 ---------- */
-.couture-sil, #couture-silhouette{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;max-width:480px;margin:0 auto;}
-.chip.sil{font-size:11px;padding:6px 5px 5px;width:100%;}
+.couture-sil, #couture-silhouette{display:grid;grid-template-columns:1fr 1fr;gap:3px 4px;width:100%;max-width:480px;margin:0 auto;}
+.chip.sil{font-size:10.5px;padding:5px 4px 4px;width:100%;}
 .chip.sil.sil-free{grid-column:1 / -1;background:linear-gradient(180deg,#f2f8ff,#d9ebfa);border-color:rgba(62,111,158,.5);color:#2f5b86;}
 .chip.sil.sil-free.on{background:linear-gradient(180deg,#e3f1ff,#bfdcf6);border-color:#4a86bb;color:#234c73;}
 .hold-btn.whip-btn.active{background:linear-gradient(180deg,#ffeef3,#f7a9c1);border-color:#c25e80;box-shadow:0 0 0 3px rgba(245,150,185,.35), 0 3px 0 #c25e80;filter:brightness(1.03);}
-.couture-body .stage-col{gap:6px;}
+.couture-body{padding-left:4px;padding-right:4px;}
+.couture-body .stage-col{gap:4px;}
 .couture-stage{
-  position:relative;width:min(100%, calc((100dvh - 388px) * 0.818));aspect-ratio:900/1100;flex:none;
+  position:relative;width:min(100%, calc((100dvh - 376px) * 0.8036));aspect-ratio:900/1120;flex:none;
   border-radius:20px;overflow:hidden;background:#fffdf8;border:3px solid #fffdf8;
   box-shadow:0 5px 0 rgba(120,90,60,.20), 0 12px 26px rgba(60,40,20,.24);
   touch-action:none;
 }
-.couture-ctrl{gap:5px;padding:6px 7px 7px;border-radius:18px;
+.couture-ctrl{gap:4px;padding:5px 6px 5px;border-radius:18px;
   background:rgba(255,251,244,.90);border:1.5px solid #fff;box-shadow:0 3px 0 rgba(120,90,60,.12);}
 .ctrl-line{display:flex;align-items:center;gap:6px;width:100%;min-width:0;}
 .ctrl-line .ctrl-label{flex:none;font-size:11px;white-space:nowrap;padding-left:2px;}
@@ -702,6 +722,24 @@ button:disabled{opacity:.42;cursor:default;}
 .finish-panel .btn-row{width:100%;}
 .gold-dust{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff7c2,#f0c14b);box-shadow:0 0 6px rgba(255,220,120,.9);animation:dustUp .9s ease-out forwards;pointer-events:none;z-index:9;}
 @keyframes dustUp{0%{transform:translate(0,0) scale(.4);opacity:1;}100%{transform:translate(var(--dx), var(--dy)) scale(1.1);opacity:0;}}
+/* ---------- 🎁 기념품샵 모바일: 난이도·타이머 줄을 호스트 루시 옆으로 끌어올려 3×3·4×4 트레이가 아래에서 안 잘리게 ---------- */
+@media (max-width:899px){
+  .shop-body{padding-top:50px;}
+  .shop-stage-col{position:relative;gap:5px;}
+  .shop-top{position:absolute;top:-45px;left:48px;right:0;width:auto;height:42px;z-index:15;gap:4px;}
+  .seg.shop-level{gap:2px;padding:2px;}
+  .shop-level .seg-btn{font-size:10px;padding:6px 1px 5px;}
+  .stat{font-size:10.5px;padding:4px 6px 3px;}
+  .order-card{padding:3px 8px 4px;border-radius:16px;gap:1px;}
+  .oc-title{font-size:11px;}
+  .gift-wrap{min-height:150px;}
+  .tray{padding:3px 5px 5px;gap:2px;}
+  .tray-title{font-size:10.5px;}
+  .tray-row{gap:4px;}
+  .tray-item{width:36px;height:36px;border-radius:11px;padding:2px;}
+  .tray.easy .tray-item{width:52px;height:52px;}
+  .tray.hard .tray-item{width:36px;height:36px;border-radius:11px;}
+}
 #couture-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;}
 .swatches{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 2px;}
 .swatch.sm{width:26px;height:26px;border-width:2px;}
@@ -751,13 +789,13 @@ button:disabled{opacity:.42;cursor:default;}
   .hub-stage{width:auto;height:100%;aspect-ratio:9/16;flex:none;border-radius:28px;box-shadow:0 14px 44px rgba(60,40,20,.4);}
   .hub-hi{font-size:21px;padding:9px 24px 8px;}
   .hub-head{top:16px;}
-  .hub-rooms{top:19%;bottom:12%;gap:16px;}
+  .hub-rooms{top:19%;bottom:17%;gap:16px;}
   .room-card{padding:14px 8px 12px;border-radius:28px;gap:5px;}
   .rc-emoji{font-size:58px;}
   .rc-name{font-size:24px;}
   .rc-sub{font-size:14px;}
   .rc-tape{width:66px;height:19px;top:-10px;}
-  .hub-foot{font-size:17px;bottom:20px;}
+  .hub-foot{font-size:17px;bottom:66px;}
 
   /* 방 공통 */
   .room-body{--host-band:64px;padding:calc(var(--host-band) + 8px) 26px 18px;}
@@ -776,9 +814,14 @@ button:disabled{opacity:.42;cursor:default;}
   .promise-note{font-size:15px;}
   .promise-copy{font-size:12px;}
   .snap-body{overflow-y:hidden;}
-  .room-grid.snap-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:0;align-items:center;}
-  .snap-grid .stage-col{height:100%;}
-  .snap-grid .ctrl-col{height:100%;overflow-y:auto;}
+  .room-grid.snap-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage ctrl" "dock ctrl";column-gap:22px;row-gap:10px;height:100%;min-height:0;align-items:center;}
+  .snap-grid .stage-col{grid-area:stage;height:100%;min-height:0;justify-content:flex-end;}
+  .snap-grid .snap-dock{grid-area:dock;position:relative;top:auto;width:min(100%,560px);padding:8px;gap:8px;border-radius:22px;}
+  .snap-grid .snap-dock .shoot-btn{font-size:19px;padding:14px 12px 13px;border-radius:18px;min-height:56px;}
+  .snap-grid .snap-dock .ghost-btn{font-size:15px;padding:12px 8px 11px;}
+  .snap-bgrow{flex-wrap:wrap;overflow:visible;justify-content:center;padding-bottom:0;mask-image:none;-webkit-mask-image:none;}
+  .snap-panel .ctrl-label small{display:none;}
+  .snap-grid .ctrl-col{grid-area:ctrl;height:100%;overflow-y:auto;}
   .stage-col{height:100%;min-height:0;justify-content:center;gap:10px;}
   .ctrl-col{justify-content:center;height:100%;overflow-y:auto;gap:8px;}
   .ctrl-panel{max-width:none;padding:16px 18px;gap:11px;border-radius:26px;}
@@ -801,7 +844,7 @@ button:disabled{opacity:.42;cursor:default;}
   .stage-badge.long{font-size:21px;padding:7px 18px 6px;}
   .stage-cursor{font-size:46px;}
 
-  .snap-card{width:min(100%, calc((100dvh - 178px) * 0.8));max-width:700px;}
+  .snap-card{width:min(100%, calc((100dvh - 250px) * 0.8));max-width:700px;}
   .snap-panel{gap:8px;}
   .slider-row{font-size:14px;}
   .slider-row output{font-size:15px;}
@@ -823,7 +866,8 @@ button:disabled{opacity:.42;cursor:default;}
   #couture-silhouette{max-width:none;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));}
   .chip.sil{font-size:14px;padding:8px 8px 7px;}
   .couture-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);max-width:1420px;}
-  .couture-stage{width:min(100%, calc((100dvh - 226px) * 0.818));max-width:760px;}
+  .couture-stage{width:min(100%, calc((100dvh - 226px) * 0.8036));max-width:760px;}
+  .couture-body{padding-left:26px;padding-right:26px;}
   .host{width:54px;height:54px;}
   .host-clap{font-size:24px;right:-12px;top:-10px;}
   .host-bubble{font-size:15px;padding:8px 14px 7px;max-width:340px;}
@@ -831,8 +875,8 @@ button:disabled{opacity:.42;cursor:default;}
   .ai-note{font-size:12px;}
   .copy-line{font-size:12px;bottom:10px;}
   .entry-foot{bottom:42px;}
-  .hub-foot{bottom:50px;}
-  .hub-copy{bottom:10px;}
+  .hub-foot{bottom:64px;}
+  .hub-copy{bottom:16px;}
   .couture-ctrl{padding:14px 16px 16px;border-radius:22px;gap:10px;}
   .ctrl-line .ctrl-label{font-size:15px;}
   .shop-body{overflow-y:hidden;}
@@ -876,7 +920,7 @@ button:disabled{opacity:.42;cursor:default;}
 }
 
 @media (min-width:900px) and (max-height:1020px){
-  .couture-stage{width:min(100%, calc((100dvh - 250px) * 0.818));}
+  .couture-stage{width:min(100%, calc((100dvh - 250px) * 0.8036));}
 }
 
 /* 아주 작은 화면 */

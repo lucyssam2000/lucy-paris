@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   const LP = window.LP;
-  const CW = 900, CH = 1100;
+  const CW = 900, CH = 1120;
 
   const FABRICS = [
     { hex: '#fffdf8', name: '아이보리' }, { hex: '#f7c2cd', name: '블러시 핑크' }, { hex: '#b9d6f2', name: '스카이 블루' },
@@ -20,7 +20,7 @@
     { hex: '#58a877', name: '그린' }, { hex: '#7a5038', name: '브라운' }
   ];
 
-  /* ---------- 옷 도안 (수채화 펜선 일러스트 · 900×1100) ---------- */
+  /* ---------- 옷 도안 (굵은 검정 아웃라인 · 속은 새하얀 빈 도안 · 900×1120) ---------- */
   const SILS = {
     dress: { name: '클래식 원피스', art: 'dress' },
     trench: { name: '파리 트렌치코트', art: 'trench' },
@@ -105,13 +105,13 @@
       const bb = curArt.bbox, cx = (bb.x0 + bb.x1) / 2, by = bb.y1;
       c.save();
       c.fillStyle = 'rgba(120,80,50,.15)';
-      c.beginPath(); c.ellipse(cx, Math.min(CH - 40, by + 12), Math.max(130, (bb.x1 - bb.x0) * 0.34), 20, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(cx, Math.min(CH - 24, by + 8), Math.max(130, (bb.x1 - bb.x0) * 0.34), 18, 0, 0, Math.PI * 2); c.fill();
       c.restore();
-      if(by + 46 < CH - 16){
+      if(by + 40 < CH - 12){
         c.save();
         c.strokeStyle = 'rgba(180,140,95,.5)'; c.lineWidth = 10; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(cx, by + 4); c.lineTo(cx, by + 46); c.stroke();
-        c.beginPath(); c.moveTo(cx - 66, by + 46); c.lineTo(cx + 66, by + 46); c.stroke();
+        c.beginPath(); c.moveTo(cx, by + 4); c.lineTo(cx, by + 40); c.stroke();
+        c.beginPath(); c.moveTo(cx - 66, by + 40); c.lineTo(cx + 66, by + 40); c.stroke();
         c.restore();
       }
     }
@@ -219,10 +219,10 @@
     return t;
   }
   function stampPatternAt(x, y){
-    const r = 27;
+    const r = 30;
     if(S.pattern === 'free'){
       dctx.lineCap = 'round'; dctx.lineJoin = 'round';
-      dctx.strokeStyle = PAINTS[S.paint].hex; dctx.lineWidth = SILS[S.sil].free ? 26 : 16;
+      dctx.strokeStyle = PAINTS[S.paint].hex; dctx.lineWidth = SILS[S.sil].free ? 26 : 18;
       if(lastPt){
         dctx.beginPath(); dctx.moveTo(lastPt.x, lastPt.y); dctx.lineTo(x, y); dctx.stroke();
       } else {
@@ -327,7 +327,7 @@
   }
   function placeStamp(x, y){
     stampRnd = (stampRnd + 1) % 5;
-    drawStampShape(dctx, S.stamp, x, y, 88 + (stampRnd % 2) * 6);
+    drawStampShape(dctx, S.stamp, x, y, 94 + (stampRnd % 2) * 6);
     requestRender();
     LP.sfx.stamp();
     const r = canvas.getBoundingClientRect();

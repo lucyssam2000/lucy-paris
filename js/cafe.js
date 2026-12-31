@@ -31,8 +31,9 @@
   const PARTIAL_BITES = EAT_TOTAL - 1;
 
   // 빵 2종: 수채화 그림 + 캔버스 배치 (식빵은 윗빵·아랫빵이 따로 그려진 수채화)
+  // 🥖 바게트: 자른 뒤 속살(크림색 단면)이 통통하고 넓게 벌어져 재료를 마음껏 쌓을 수 있어요
   const BREADS = {
-    baguette: { key: 'baguette', name: '바게트', img: 'assets/bread-baguette.webp', w: 620, cy: 466, cutFrac: 0.56, crumb: '#f9e9c4', crumbDark: '#e0bd82' },
+    baguette: { key: 'baguette', name: '바게트', img: 'assets/bread-baguette.webp', w: 680, cy: 476, cutFrac: 0.40, bShift: 44, bandInset: 30, bandUp: 18, bandH: 120, crumb: '#fdf1d7', crumbDark: '#e5c089' },
     shokupan: { key: 'shokupan', name: '식빵', split: true, lidImg: 'assets/bread-shokupan-lid.webp', baseImg: 'assets/bread-shokupan-base.webp', w: 352, bottom: 602, crumb: '#fff4dc', crumbDark: '#ecd3a6' }
   };
   const imgs = { board: null, baguette: null, shokupanLid: null, shokupanBase: null };
@@ -152,9 +153,15 @@
     const x = 450 - w / 2;
     const y = B.cy - h / 2;
     const cut = y + h * B.cutFrac;
-    const bShift = 12;
-    const band = { x: x + 22, y: cut + bShift - 19, w: w - 44, h: 38 };
-    return { B, im: im, split: false, x: x, y: y, w: w, h: h, cut: cut, bShift: bShift, band: band, bottom: y + h + bShift };
+    const bShift = B.bShift != null ? B.bShift : 12;
+    // 통통하게 벌어진 속살(크림색 단면): cut 위로 bandUp 만큼 솟고, 아래로 bandH 만큼 깊어요
+    const bandUp = B.bandUp != null ? B.bandUp : 18;
+    const band = { x: x + B.bandInset, y: cut - bandUp, w: w - B.bandInset * 2, h: B.bandH };
+    const bottom = y + h + bShift;
+    // 뚜껑: 열렸을 때는 속살 위로 살짝(openLift), 닫히면 속살에 살짝 얹힘(closedLift)
+    const openLift = bandUp + 8;
+    const closedLift = Math.max(0, bandUp - 8);
+    return { B, im: im, split: false, x: x, y: y, w: w, h: h, cut: cut, bShift: bShift, band: band, bottom: bottom, openLift: openLift, closedLift: closedLift };
   }
   function crumbBandPath(c, g){
     capsule(c, g.x + g.w / 2, g.band.y + g.band.h / 2, g.band.w / 2, g.band.h / 2);
@@ -163,7 +170,13 @@
     const n = S.jambon.pieces.length;
     return 12 + Math.min(64, Math.sqrt(n) * 13);
   }
+  function biteStackH(g){
+    return g.split ? closedStackH() : g.closedLift;
+  }
   function placeRect(g){
+    if(!g.split){
+      return { x0: g.band.x + 34, x1: g.band.x + g.band.w - 34, y0: g.band.y + 14, y1: g.band.y + g.band.h - 14 };
+    }
     return { x0: g.x + 22, x1: g.x + g.w - 22, y0: g.cut - g.h * 0.55, y1: g.cut + g.bShift + 12 };
   }
 
@@ -171,32 +184,37 @@
      잠봉뵈르 그리기
      ========================================================= */
   function drawCrumbBand(c, g){
+    const b = g.band;
     c.save();
     crumbBandPath(c, g);
-    c.fillStyle = g.B.crumb; c.fill();
-    c.strokeStyle = 'rgba(190,140,80,.4)'; c.lineWidth = 3; c.stroke();
+    const cg = c.createLinearGradient(0, b.y, 0, b.y + b.h);
+    cg.addColorStop(0, '#fff9e8'); cg.addColorStop(0.45, g.B.crumb); cg.addColorStop(1, g.B.crumbDark);
+    c.fillStyle = cg; c.fill();
+    c.strokeStyle = 'rgba(176,118,60,.5)'; c.lineWidth = 6; c.stroke();
     c.clip();
     const rnd = seeded(g.B.key === 'baguette' ? 515 : 808);
+    const holes = Math.max(34, Math.round(34 * (b.h * b.w) / (38 * 576)));
     c.fillStyle = g.B.crumbDark;
-    for(let i = 0; i < 34; i++){
-      const hx = g.band.x + 10 + rnd() * (g.band.w - 20);
-      const hy = g.band.y + 6 + rnd() * (g.band.h - 12);
-      c.globalAlpha = 0.55;
-      ellipse(c, hx, hy, 2.5 + rnd() * 4.5, 1.8 + rnd() * 2.6); c.fill();
+    for(let i = 0; i < holes; i++){
+      const hx = b.x + 12 + rnd() * (b.w - 24);
+      const hy = b.y + 8 + rnd() * (b.h - 16);
+      c.globalAlpha = 0.5;
+      ellipse(c, hx, hy, 2.5 + rnd() * 5.5, 1.8 + rnd() * 3.2); c.fill();
     }
     c.globalAlpha = 1;
-    // 윗면 하이라이트
-    const hg = c.createLinearGradient(0, g.band.y, 0, g.band.y + g.band.h);
-    hg.addColorStop(0, 'rgba(255,255,255,.35)'); hg.addColorStop(0.5, 'rgba(255,255,255,0)'); hg.addColorStop(1, 'rgba(140,90,45,.16)');
-    c.fillStyle = hg; c.fillRect(g.band.x, g.band.y, g.band.w, g.band.h);
+    // 윗면 하이라이트 · 아래쪽 그림자
+    const hg = c.createLinearGradient(0, b.y, 0, b.y + b.h);
+    hg.addColorStop(0, 'rgba(255,255,255,.45)'); hg.addColorStop(0.4, 'rgba(255,255,255,0)');
+    hg.addColorStop(0.82, 'rgba(160,105,55,0)'); hg.addColorStop(1, 'rgba(150,95,45,.22)');
+    c.fillStyle = hg; c.fillRect(b.x, b.y, b.w, b.h);
     c.restore();
   }
 
   function drawLidTo(c, g, im){
     const J = S.jambon;
     const e = J.lidT;
-    const stackH = closedStackH();
     if(g.split){
+      const stackH = closedStackH();
       const lift = 150;
       const dy = -lift * e - (stackH - 12) * (1 - e) * 0.9;
       const rot = (5 * Math.PI / 180) * e;
@@ -213,21 +231,17 @@
       c.restore();
       return;
     }
-    const openGap = g.h * 0.86;
-    const dy = -openGap * e - stackH * (1 - e) - (e > 0.02 ? 6 * e : 0);
-    const rot = (7 * Math.PI / 180) * e;
+    // 🥖 바게트: 뚜껑이 속살 위로 살짝 떠 열린 상태 ↔ 닫히면 속살 위에 살짝 얹힘
+    const openLift = g.openLift || 20, closedLift = g.closedLift || 0;
+    const dy = -(openLift * e + closedLift * (1 - e));
+    const rot = (3.5 * Math.PI / 180) * e;
     const cx = 450, cy = g.cut;
     c.save();
     c.translate(cx, cy + dy);
     c.rotate(rot);
     c.translate(-cx, -cy);
-    // 그림자 (열렸을 때 살짝)
-    if(e > 0.05){
-      c.save(); c.globalAlpha = 0.12 * e; c.fillStyle = '#5a3c1e';
-      ellipse(c, 450, g.cut + 14 + openGap * e, g.w * 0.44, 12); c.fill(); c.restore();
-    }
     c.beginPath();
-    c.rect(g.x - 120, g.y - 260, g.w + 240, g.cut - (g.y - 260));
+    c.rect(g.x - 120, g.y - 200, g.w + 240, g.cut - (g.y - 200));
     c.clip();
     c.drawImage(im, g.x, g.y, g.w, g.h);
     c.restore();
@@ -451,7 +465,7 @@
       // 아직 안 자른 통 빵
       ctx.save();
       ctx.fillStyle = 'rgba(90,60,30,.16)';
-      ellipse(ctx, 450, g.bottom - 6, g.w * 0.44, 15); ctx.fill();
+      ellipse(ctx, 450, g.split ? g.bottom - 6 : g.y + g.h - 8, g.w * 0.44, 15); ctx.fill();
       if(g.split){
         if(g.baseIm) ctx.drawImage(g.baseIm, g.x, g.baseTop, g.w, g.baseH);
         if(g.lidIm) ctx.drawImage(g.lidIm, g.x, g.lidRestY, g.w, g.lidH);
@@ -516,18 +530,19 @@
         ctx.save();
         ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t / 280);
-        ctx.fillText('👆', 450, g.cut - 58 + Math.sin(t / 320) * 6);
+        const hy = g.split ? g.cut - 58 : g.band.y + g.band.h * 0.52;
+        ctx.fillText('👆', 450, hy + Math.sin(t / 320) * 6);
         ctx.restore();
       }
     }
     // 완성 반짝임
     if(J.step === 3 && J.eaten === 0 && J.doneAt && t - J.doneAt < 1600){
-      const p = (t - J.doneAt) / 1600;
+      const p = (t - J.doneAt) / 1600; const cyS = g.split ? 350 : 468;
       ctx.save(); ctx.globalAlpha = (1 - p);
       ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for(let k = 0; k < 8; k++){
         const a = k / 8 * Math.PI * 2 + p * 2;
-        ctx.fillText('✨', 450 + Math.cos(a) * (120 + p * 160), 350 + Math.sin(a) * (66 + p * 86));
+        ctx.fillText('✨', 450 + Math.cos(a) * (150 + p * 160), cyS + Math.sin(a) * (88 + p * 86));
       }
       ctx.restore();
     }
@@ -586,13 +601,13 @@
     if(J.step === 2){
       if(J.pieces.length === 0){ LP.toast('재료를 하나 이상 빵 위에 톡톡 올려 주세요! 🥓'); return; }
       const g = breadGeo();
-      J.bites = makeBites(g, closedStackH());
+      J.bites = makeBites(g, biteStackH(g));
       animateLid(0, 520);
       J.step = 3;
       J.doneAt = performance.now();
       updateHint(); updateSteps();
       LP.sfx.ding();
-      setTimeout(() => { LP.sfx.sparkle(); showBadge('완성! 🥖'); sparksAt(450, 350, 16, ['✨','💫','⭐','🥖','💛','🌸']); }, 480);
+      setTimeout(() => { LP.sfx.sparkle(); sparksAt(450, 400, 18, ['✨','💫','⭐','🥖','💛','🌸']); }, 480);
       LP.host.cheer('cafe', '와, 파리지앵 같아!');
     } else {
       LP.sfx.popSoft();
@@ -608,7 +623,7 @@
     }
     if(!J.bites){
       const g = breadGeo();
-      J.bites = makeBites(g, closedStackH());
+      J.bites = makeBites(g, biteStackH(g));
     }
     const k = J.eaten;
     J.eaten++;
@@ -654,7 +669,7 @@
     const g = breadGeo();
     bctx.save();
     crumbBandPath(bctx, g); bctx.clip();
-    const r = 27;
+    const r = 32;
     const gr = bctx.createRadialGradient(x, y, 2, x, y, r);
     gr.addColorStop(0, 'rgba(255,208,86,0.96)');
     gr.addColorStop(0.65, 'rgba(255,214,102,0.86)');
@@ -1182,8 +1197,7 @@
     S.topping = null; syncToppingUI();
     updateSteps(); updateHint();
     LP.sfx.ding(); LP.sfx.sparkle();
-    showBadge('완성! ☕');
-    sparksAt(450, 360, 16, ['✨','💫','⭐','☕','🍬']);
+    sparksAt(450, 360, 18, ['✨','💫','⭐','☕','🍬']);
     LP.host.cheer('cafe', '정말 잘한다 👏');
   }
   function newDrink(){
