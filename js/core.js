@@ -697,7 +697,10 @@
       };
       LP.tap(btn, close);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') close(); });
-      setTimeout(() => { try{ btn.focus({ preventScroll: true }); }catch(e){} }, 80);
+      // 터치 기기에서는 포커스 링을 띄우지 않고, 키보드 환경에서만 버튼으로 포커스
+      let coarse = false;
+      try{ coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; }catch(e){}
+      if(!coarse) setTimeout(() => { try{ btn.focus({ preventScroll: true }); }catch(e){} }, 80);
     }
   };
 
