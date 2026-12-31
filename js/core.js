@@ -91,7 +91,11 @@
     'avatar-lucy': 'assets/avatar-lucy.webp',
     'avatar-rui': 'assets/avatar-rui.webp',
     'avatar-lumi': 'assets/avatar-lumi.webp',
-    'lucy-face': 'assets/avatar-lucy-face.webp'
+    'lucy-face': 'assets/avatar-lucy-face.webp',
+    'board': 'assets/board.webp',
+    'bread-baguette': 'assets/bread-baguette.webp',
+    'bread-shokupan-lid': 'assets/bread-shokupan-lid.webp',
+    'bread-shokupan-base': 'assets/bread-shokupan-base.webp'
   };
   LP.preload = function(){
     Object.values(LP.ASSETS).forEach(src => { LP.loadImg(src).catch(() => {}); });
@@ -129,9 +133,9 @@
     const x = w - pad, y = h - pad;
     c.lineJoin = 'round';
     c.lineWidth = Math.max(2, size * 0.24);
-    c.strokeStyle = 'rgba(255,253,248,.55)';
+    c.strokeStyle = 'rgba(255,253,248,.60)';
     c.strokeText(LP.WATERMARK, x, y);
-    c.fillStyle = opts.color || 'rgba(104,82,64,.5)';
+    c.fillStyle = opts.color || 'rgba(126,108,196,.62)';
     c.fillText(LP.WATERMARK, x, y);
     c.restore();
   };
@@ -324,6 +328,38 @@
       noise({ dur: .32, vol: .12, type: 'bandpass', f: 700, f2: 1700, q: 3, attack: .05 });
       tone({ f: 420, f2: 760, type: 'sine', dur: .22, vol: .09, delay: .05 });
     },
+    // 🥤 빨대 꽂기 "탁!" — 짧고 또렷한 플라스틱 톡 + 살짝 통통
+    strawPop(){
+      noise({ dur: .022, vol: .34, type: 'bandpass', f: 2800, q: 2.4, attack: .001 });
+      tone({ f: 640, f2: 190, type: 'sine', dur: .06, vol: .34 });
+      tone({ f: 1560, f2: 980, type: 'triangle', dur: .028, vol: .10, delay: .004 });
+      noise({ dur: .05, vol: .12, type: 'lowpass', f: 900, delay: .03 });
+    },
+    // 쪽—쪽—쪽 빨아들이기 (한 번)
+    slurpSip(delay, pitch){
+      pitch = pitch || 1;
+      noise({ dur: .23, vol: .17, type: 'bandpass', f: 620 * pitch, f2: 1650 * pitch, q: 5.5, attack: .045, delay: delay || 0 });
+      tone({ f: 330 * pitch, f2: 690 * pitch, type: 'sine', dur: .19, vol: .075, delay: (delay || 0) + .03 });
+      noise({ dur: .05, vol: .07, type: 'highpass', f: 3400, delay: (delay || 0) + .19 });
+    },
+    // 꿀꺽! 목 넘김 (한 번)
+    gulp(delay, base){
+      base = base || 1;
+      tone({ f: 265 * base, f2: 92 * base, type: 'triangle', dur: .19, vol: .27, lp: 720, lp2: 260, delay: delay || 0 });
+      noise({ dur: .13, vol: .09, type: 'lowpass', f: 420, f2: 180, delay: (delay || 0) + .01 });
+      tone({ f: 150 * base, f2: 78 * base, type: 'sine', dur: .16, vol: .14, delay: (delay || 0) + .09 });
+    },
+    // 🥤 마셔보기 ASMR — 빨대 탁! → 쪽쪽쪽 → 꿀꺽꿀꺽
+    drinkAsmr(){
+      this.strawPop();
+      this.slurpSip(.36, 1.00);
+      this.slurpSip(.63, 1.10);
+      this.slurpSip(.90, 1.20);
+      this.gulp(1.26, 1.00);
+      this.gulp(1.55, 0.88);
+      tone({ f: 1046.5, type: 'sine', dur: .28, vol: .06, delay: 1.86 });
+      tone({ f: 1567.98, type: 'sine', dur: .34, vol: .05, delay: 1.92 });
+    },
     // 호스트 루시 박수 소리 (아주 작고 귀엽게)
     cheer(){
       tone({ f: 988, type: 'sine', dur: .08, vol: .07 });
@@ -457,25 +493,26 @@
       cheer: ['정말 잘한다 👏', '와, 파리지앵 같아!', '봉주르! 완벽한 포장이야! 🎀']
     }
   };
-  const HOST_ANCHOR = { cafe: 'cafe-stage-card', snap: 'snap-card', art: 'art-stage', couture: 'couture-stage', shop: 'shop-box-wrap' };
+  const HOST_ROOMS = ['cafe', 'snap', 'art', 'couture', 'shop'];
   const hostTimers = {};
 
   LP.host = {
     el: {},
     build(){
-      Object.keys(HOST_ANCHOR).forEach(room => {
-        const parent = LP.$(HOST_ANCHOR[room]);
+      HOST_ROOMS.forEach(room => {
+        const screen = LP.$('screen-' + room);
+        const parent = screen ? screen.querySelector('.room-body') : null;
         if(!parent || LP.$('host-' + room)) return;
         const d = document.createElement('div');
         d.className = 'host host-' + room;
         d.id = 'host-' + room;
         d.setAttribute('aria-hidden', 'true');
         d.innerHTML =
-          '<div class="host-bubble" id="host-bubble-' + room + '"></div>' +
           '<div class="host-figure" id="host-figure-' + room + '">' +
             '<span class="host-clap">👏</span>' +
             '<img src="assets/avatar-lucy-face.webp" alt="" draggable="false">' +
-          '</div>';
+          '</div>' +
+          '<div class="host-bubble" id="host-bubble-' + room + '"></div>';
         parent.appendChild(d);
         LP.host.el[room] = d;
       });
@@ -521,6 +558,147 @@
       LP.host.say(room, text || LP.pick(L.cheer), { clap: true });
     },
     lines: HOST_LINES
+  };
+
+  /* =========================================================
+     낮 / 노을 / 밤 자동 테마 — 폰 시계(07~16 낮 · 17~18 노을 · 19~06 밤)
+     lucy-play 놀이하우스와 같은 기준 + 상단바 버튼(자동 → 낮 → 노을 → 밤)
+     ========================================================= */
+  const THEME_KEY = 'lucyParis.theme.v1';
+  const THEME_CYCLE = ['auto', 'day', 'sunset', 'night'];
+  const THEME_INFO = { day: { ico: '☀️', label: '낮' }, sunset: { ico: '🌇', label: '노을' }, night: { ico: '🌙', label: '밤' } };
+  // 입장 화면 오스만 아파트 창문 [x, y, w, h] (% · 9:16 그림 기준 · 수채화 원본 창 위치에 맞춤)
+  const ENTRY_WINDOWS = [
+    [26, 10.6, 7, 5.6], [46.2, 14.2, 6, 5], [61.8, 17.8, 5.6, 4.8],
+    [6.4, 14.6, 6.2, 6.8], [28, 18.9, 5.4, 3.6], [46, 23.7, 5.2, 3.2], [64, 26, 4.2, 5], [74.6, 27.8, 4.2, 3.4],
+    [6.8, 27.8, 6.2, 5.8], [27.8, 29, 6.2, 4.8], [47.6, 32.2, 5.4, 4.6], [64.2, 35.4, 4, 5.6], [76.6, 33.4, 3.4, 3.2],
+    [5.6, 38.2, 6.6, 8.2], [28.5, 40.8, 5.6, 5.4], [76, 41.2, 3.4, 3.2],
+    [5.6, 51, 6.8, 3.8], [28, 52.6, 5.4, 3], [48, 54.2, 5, 5.8], [64.8, 50, 3.2, 2.6], [64.8, 55.8, 3.2, 3.2], [78.4, 57, 3.6, 3.6]
+  ];
+  // 황동 벽등 + 파란 문 유리 불빛
+  const ENTRY_LAMPS = [ [39.4, 73.5, 8.5], [25, 71.5, 13, 'door'] ];
+  // 살롱 허브: 샹들리에 · 창가 불빛 물들 · 벽난로 · 에펠탑 반짝  [x, y, r(%), kind]
+  const HUB_WINDOWS = [];
+  const HUB_LAMPS = [ [29.5, 27, 20, 'lamp'], [85, 44, 34, 'wash'], [19.5, 58, 7.5, 'ember'] ];
+  function seededStars(seed){ let s = seed; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+  LP.theme = {
+    mode: 'auto',
+    theme: 'day',
+    frames(){ return [LP.$('entry-frame'), LP.$('hub-stage')].filter(Boolean); },
+    auto(h){
+      const hh = (h == null) ? new Date().getHours() : h;
+      if(hh >= 7 && hh < 17) return 'day';
+      if(hh >= 17 && hh < 19) return 'sunset';
+      return 'night';
+    },
+    effective(){ return this.mode === 'auto' ? this.auto() : this.mode; },
+    apply(){
+      const eff = this.effective();
+      this.theme = eff;
+      this.frames().forEach(f => f.setAttribute('data-theme', eff));
+      const info = THEME_INFO[eff];
+      const nextMode = THEME_CYCLE[(THEME_CYCLE.indexOf(this.mode) + 1) % THEME_CYCLE.length];
+      const nextEff = nextMode === 'auto' ? this.auto() : nextMode;
+      document.querySelectorAll('[data-theme-btn]').forEach(b => {
+        b.textContent = info.ico + ' ' + (this.mode === 'auto' ? '자동' : info.label);
+        b.setAttribute('aria-label', '배경 테마: ' + (this.mode === 'auto' ? '자동 (' + info.label + ')' : info.label) + ' — 누르면 ' + (nextMode === 'auto' ? '자동' : THEME_INFO[nextMode].label) + '(' + THEME_INFO[nextEff].label + ')');
+      });
+    },
+    set(mode){
+      if(THEME_CYCLE.indexOf(mode) < 0) mode = 'auto';
+      this.mode = mode;
+      try{ localStorage.setItem(THEME_KEY, mode); }catch(e){}
+      this.apply();
+    },
+    cycle(){
+      const next = THEME_CYCLE[(THEME_CYCLE.indexOf(this.mode) + 1) % THEME_CYCLE.length];
+      this.set(next);
+      try{ LP.sfx.tick(); }catch(e){}
+    },
+    buildLights(){
+      const box = LP.$('entry-lights');
+      if(box && !box.childElementCount){
+        ENTRY_WINDOWS.forEach(([x, y, w, h], i) => {
+          const s = document.createElement('span');
+          s.className = 'win-glow';
+          s.style.cssText = '--x:' + x + '%;--y:' + y + '%;--w:' + w + '%;--h:' + h + '%;--d:' + ((i * 0.37) % 4).toFixed(2) + 's';
+          box.appendChild(s);
+        });
+        ENTRY_LAMPS.forEach(([x, y, r, kind]) => {
+          const s = document.createElement('span');
+          s.className = 'lamp-glow' + (kind === 'door' ? ' door-ember' : '');
+          s.style.cssText = '--x:' + x + '%;--y:' + y + '%;--r:' + r + '%;';
+          box.appendChild(s);
+        });
+      }
+      const hbox = LP.$('hub-lights');
+      if(hbox && !hbox.childElementCount){
+        HUB_WINDOWS.forEach(([x, y, w, h, kind]) => {
+          const s = document.createElement('span');
+          s.className = 'win-glow ' + (kind || '');
+          s.style.cssText = '--x:' + x + '%;--y:' + y + '%;--w:' + w + '%;--h:' + h + '%;';
+          hbox.appendChild(s);
+        });
+        HUB_LAMPS.forEach(([x, y, r, kind]) => {
+          const s = document.createElement('span');
+          s.className = 'lamp-glow ' + (kind || '');
+          s.style.cssText = '--x:' + x + '%;--y:' + y + '%;--r:' + r + '%;';
+          hbox.appendChild(s);
+        });
+      }
+      document.querySelectorAll('.sky-stars').forEach(host => {
+        if(host.childElementCount) return;
+        const isEntry = host.getAttribute('data-stars') === 'entry';
+        const rnd = seededStars(isEntry ? 4242 : 9090);
+        const n = isEntry ? 36 : 12;
+        for(let i = 0; i < n; i++){
+          const s = document.createElement('span');
+          s.className = 'sky-star';
+          let x, y;
+          if(isEntry){ x = rnd() * 100; y = 1 + rnd() * 28; }
+          else { x = 76.5 + rnd() * 13.5; y = 30.5 + rnd() * 10.5; }
+          const size = isEntry ? (1.8 + rnd() * 2.6) : (1.4 + rnd() * 1.8);
+          s.style.cssText = '--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%;--s:' + size.toFixed(2) + 'px;--t:' + (2.4 + rnd() * 3.2).toFixed(2) + 's;--d:' + (rnd() * 4).toFixed(2) + 's;';
+          host.appendChild(s);
+        }
+      });
+    },
+    init(){
+      try{
+        const m = localStorage.getItem(THEME_KEY);
+        if(m && THEME_CYCLE.indexOf(m) >= 0) this.mode = m;
+      }catch(e){}
+      this.buildLights();
+      this.apply();
+      document.querySelectorAll('[data-theme-btn]').forEach(b => LP.tap(b, () => this.cycle()));
+      setInterval(() => { if(this.mode === 'auto') this.apply(); }, 30000);
+    }
+  };
+
+  /* =========================================================
+     저작권 3종 — 첫 방문 1회용 「사용 약속」 모달
+     ========================================================= */
+  LP.promise = {
+    init(){
+      const el = LP.$('promise-modal');
+      if(!el) return;
+      if(LP.store.get('promise', false)){ el.hidden = true; return; }
+      el.hidden = false;
+      requestAnimationFrame(() => el.classList.add('show'));
+      const btn = LP.$('promise-ok');
+      const close = () => {
+        if(el.hidden || el.classList.contains('closing')) return;
+        el.classList.add('closing');
+        LP.store.set('promise', true);
+        el.classList.remove('show');
+        setTimeout(() => { el.hidden = true; el.classList.remove('closing'); }, 280);
+        try{ LP.sfx.ding(); }catch(e){}
+      };
+      LP.tap(btn, close);
+      el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') close(); });
+      setTimeout(() => { try{ btn.focus({ preventScroll: true }); }catch(e){} }, 80);
+    }
   };
 
   /* =========================================================
@@ -583,6 +761,8 @@
     LP._inited = true;
     LP.buildBars();
     LP.host.build();
+    LP.theme.init();
+    LP.promise.init();
     LP.preload();
     LP.initNav();
   };

@@ -1,6 +1,7 @@
 /* =========================================================
-   👗 오트쿠튀르 아틀리에 — couture.js
-   옷 실루엣 4종 + 원단 색 + 옷 안쪽에만 클리핑되는 패턴 브러시(스트라이프·도트·자유)
+   👗 오뜨꾸뛰르 아틀리에 — couture.js
+   수채화 펜선 옷 도안 4종(원피스·트렌치코트·튀튀·베레모 셋업) + 자유 도안(빈 화면)
+   원단 색 + 옷 안쪽에만 클리핑되는 패턴 브러시(스트라이프·도트·자유)
    + 모양 도장 톡톡(리본·꽃·하트·별·진주·에펠탑·나비) + PNG 저장
    ========================================================= */
 (function(){
@@ -19,71 +20,23 @@
     { hex: '#58a877', name: '그린' }, { hex: '#7a5038', name: '브라운' }
   ];
 
-  /* ---------- 옷 실루엣 (viewBox 360×450) ---------- */
+  /* ---------- 옷 도안 (수채화 펜선 일러스트 · 900×1100) ---------- */
   const SILS = {
-    dress: {
-      name: '클래식 원피스',
-      parts: [
-        'M146 96 C136 100 130 110 132 124 C118 118 102 126 100 142 C98 158 110 168 126 164 C130 180 140 194 152 202 C132 240 106 322 94 396 C118 408 148 412 180 412 C212 412 242 408 266 396 C254 322 228 240 208 202 C220 194 230 180 234 164 C250 168 262 158 260 142 C258 126 242 118 228 124 C230 110 224 100 214 96 C208 104 194 108 180 108 C166 108 152 104 146 96 Z'
-      ],
-      seams: ['M180 202 L180 410'],
-      buttons: [[180, 228], [180, 260], [180, 292]]
-    },
-    trench: {
-      name: '파리 트렌치코트',
-      parts: [
-        'M150 80 L180 126 L210 80 C230 84 246 94 250 106 C256 152 262 252 268 332 C270 380 272 404 272 412 C240 418 210 420 180 420 C150 420 120 418 88 412 C88 404 90 380 92 332 C98 252 104 152 110 106 C114 94 130 84 150 80 Z',
-        'M112 106 C92 114 76 134 68 172 C60 216 58 266 62 302 C66 316 96 318 104 306 C106 266 108 224 112 188 C114 162 116 130 112 106 Z',
-        'M248 106 C268 114 284 134 292 172 C300 216 302 266 298 302 C294 316 264 318 256 306 C254 266 252 224 248 188 C246 162 244 130 248 106 Z',
-        'M150 80 L180 126 L148 142 L126 100 Z',
-        'M210 80 L180 126 L212 142 L234 100 Z',
-        'M111 212 L249 212 L251 240 L109 240 Z'
-      ],
-      seams: ['M180 126 L180 420'],
-      buttons: [[150, 226], [212, 226], [180, 292], [180, 330], [180, 368]]
-    },
-    tutu: {
-      name: '발레리나 튜튀',
-      parts: [
-        'M150 96 L160 96 L164 124 L152 128 Z',
-        'M210 96 L200 96 L196 124 L208 128 Z',
-        'M152 118 C162 128 172 132 180 132 C188 132 198 128 208 118 L210 130 C216 152 216 178 208 196 L152 196 C144 178 144 152 150 130 Z',
-        'M152 190 L208 190 L212 206 L148 206 Z',
-        'M152 204 C120 212 80 226 54 250 C36 266 30 284 42 296 C62 314 110 326 180 326 C250 326 298 314 318 296 C330 284 324 266 306 250 C280 226 240 212 208 204 Z'
-      ],
-      seams: ['M58 266 C120 282 240 282 302 266', 'M46 296 C120 312 240 312 314 296'],
-      buttons: []
-    },
-    free: {
-      name: '자유 도안 (빈 화면)',
-      free: true,
-      parts: [],
-      seams: [],
-      buttons: []
-    },
-    beret: {
-      name: '베레모 셋업',
-      parts: [
-        'M130 64 C130 40 154 28 182 28 C216 28 240 44 238 64 C237 78 220 84 196 84 L160 84 C140 84 130 76 130 64 Z',
-        'M180 28 L181 16 L189 16 L187 28 Z',
-        'M150 84 L206 84 L204 97 L152 97 Z',
-        'M148 112 C160 122 170 126 180 126 C190 126 200 122 212 112 L220 120 C224 150 226 190 228 228 L132 228 C134 190 136 150 140 120 Z',
-        'M140 120 C126 124 114 134 108 150 C104 162 112 172 126 168 C134 166 140 158 142 146 Z',
-        'M220 120 C234 124 246 134 252 150 C256 162 248 172 234 168 C226 166 220 158 218 146 Z',
-        'M136 240 L224 240 C234 272 242 302 246 326 C218 334 186 338 180 338 C174 338 142 334 114 326 C118 302 126 272 136 240 Z'
-      ],
-      seams: ['M158 246 L150 330', 'M180 242 L180 336', 'M202 246 L210 330'],
-      buttons: []
-    }
+    dress: { name: '클래식 원피스', art: 'dress' },
+    trench: { name: '파리 트렌치코트', art: 'trench' },
+    tutu: { name: '발레리나 튀튀', art: 'tutu' },
+    beret: { name: '베레모 셋업', art: 'beret' },
+    free: { name: '자유 도안 (빈 화면)', free: true }
   };
+  const artCache = {};      // art id -> { id, ink, mask, bbox }
+  const artPromises = {};
+  let curArt = null;
 
   const S = { sil: 'dress', fabric: 1, paint: 1, pattern: 'stripe', stamp: 'none' };
 
   let canvas, ctx, maskCanvas, mctx, baseCanvas, bctx, decoCanvas, dctx, clipCanvas, cctx, fxEl, stage;
-  let ox, oy, sc;
-  let drawing = false, lastPt = null, prevMid = null, stampRnd = 0;
+  let drawing = false, lastPt = null, stampRnd = 0;
   let rafPending = false;
-  const maskDirty = true;
   let needBase = true;
 
   function rr(c, x, y, w, h, r){
@@ -92,7 +45,36 @@
     c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
     c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
   }
-  function seeded(seed){ let s = seed; return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+  /* ---------- 옷 도안 불러오기 (펜선 + 실루엣 마스크) ---------- */
+  function loadArt(id){
+    if(artCache[id]) return Promise.resolve(artCache[id]);
+    if(artPromises[id]) return artPromises[id];
+    artPromises[id] = Promise.all([
+      LP.loadImg('assets/couture-' + id + '-line.webp'),
+      LP.loadImg('assets/couture-' + id + '-mask.webp')
+    ]).then(([inkImg, maskImg]) => {
+      const ink = document.createElement('canvas'); ink.width = CW; ink.height = CH;
+      ink.getContext('2d').drawImage(inkImg, 0, 0, CW, CH);
+      const mc = document.createElement('canvas'); mc.width = CW; mc.height = CH;
+      const m2 = mc.getContext('2d');
+      m2.drawImage(maskImg, 0, 0, CW, CH);
+      let x0 = CW, x1 = 0, y0 = CH, y1 = 0;
+      const d = m2.getImageData(0, 0, CW, CH).data;
+      for(let y = 0; y < CH; y += 2){
+        for(let x = 0; x < CW; x += 2){
+          if(d[(y * CW + x) * 4 + 3] > 40){
+            if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y;
+          }
+        }
+      }
+      if(x1 <= x0){ x0 = 0; x1 = CW; y0 = 0; y1 = CH; }
+      const rec = { id: id, ink: ink, mask: mc, bbox: { x0: x0, x1: x1, y0: y0, y1: y1 } };
+      artCache[id] = rec;
+      return rec;
+    });
+    return artPromises[id];
+  }
 
   /* ---------- 배경 + 마스크 + 바탕 ---------- */
   function drawBackground(c){
@@ -112,23 +94,26 @@
     c.strokeStyle = 'rgba(210,170,120,.35)'; c.setLineDash([2, 12]); c.lineWidth = 3; c.lineCap = 'round';
     rr(c, 18, 18, CW - 36, CH - 36, 30); c.stroke();
     c.restore();
-    // 바닥 그림자 · 옷걸이 폴 (빈 화면 자유 도안은 종이만)
-    if(!SILS[S.sil].free){
-      c.save();
-      c.fillStyle = 'rgba(120,80,50,.16)';
-      c.beginPath(); c.ellipse(CW / 2, oy + 432 * sc, 190, 22, 0, 0, Math.PI * 2); c.fill();
-      c.restore();
-      c.save();
-      c.strokeStyle = 'rgba(180,140,95,.55)'; c.lineWidth = 10; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(CW / 2, oy + 400 * sc); c.lineTo(CW / 2, oy + 448 * sc); c.stroke();
-      c.beginPath(); c.moveTo(CW / 2 - 70, oy + 448 * sc); c.lineTo(CW / 2 + 70, oy + 448 * sc); c.stroke();
-      c.restore();
-    } else {
+    if(SILS[S.sil].free){
       // 자유 도안: 종이 안쪽 아기자기한 점선 가이드
       c.save();
       c.strokeStyle = 'rgba(210,170,120,.22)'; c.setLineDash([14, 16]); c.lineWidth = 4; c.lineCap = 'round';
       rr(c, 70, 70, CW - 140, CH - 140, 36); c.stroke();
       c.restore();
+    } else if(curArt){
+      // 바닥 그림자 · 옷걸이 폴 (도안의 아래 위치에 맞춰)
+      const bb = curArt.bbox, cx = (bb.x0 + bb.x1) / 2, by = bb.y1;
+      c.save();
+      c.fillStyle = 'rgba(120,80,50,.15)';
+      c.beginPath(); c.ellipse(cx, Math.min(CH - 40, by + 12), Math.max(130, (bb.x1 - bb.x0) * 0.34), 20, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+      if(by + 46 < CH - 16){
+        c.save();
+        c.strokeStyle = 'rgba(180,140,95,.5)'; c.lineWidth = 10; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(cx, by + 4); c.lineTo(cx, by + 46); c.stroke();
+        c.beginPath(); c.moveTo(cx - 66, by + 46); c.lineTo(cx + 66, by + 46); c.stroke();
+        c.restore();
+      }
     }
   }
   function buildMaskAndBase(){
@@ -145,26 +130,25 @@
       needBase = false;
       return;
     }
-    mctx.setTransform(sc, 0, 0, sc, ox, oy);
-    mctx.fillStyle = '#ffffff';
-    for(const p of sil.parts) mctx.fill(new Path2D(p));
-    mctx.setTransform(1, 0, 0, 1, 0, 0);
+    if(!curArt || curArt.id !== sil.art){ needBase = false; return; }
+    mctx.drawImage(curArt.mask, 0, 0);
 
-    // 바탕 원단
+    // 바탕 원단 + 수채화 느낌 명암
+    const bb = curArt.bbox;
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.globalCompositeOperation = 'source-over';
     bctx.clearRect(0, 0, CW, CH);
     bctx.fillStyle = FABRICS[S.fabric].hex;
     bctx.fillRect(0, 0, CW, CH);
-    // 수채화 느낌 명암
     bctx.globalCompositeOperation = 'source-atop';
-    const g = bctx.createLinearGradient(ox, oy, ox + 360 * sc, oy + 450 * sc);
-    g.addColorStop(0, 'rgba(255,255,255,.34)');
+    const g = bctx.createLinearGradient(bb.x0, bb.y0, bb.x1, bb.y1);
+    g.addColorStop(0, 'rgba(255,255,255,.36)');
     g.addColorStop(0.45, 'rgba(255,255,255,0)');
     g.addColorStop(1, 'rgba(70,45,35,.20)');
     bctx.fillStyle = g; bctx.fillRect(0, 0, CW, CH);
-    const rg = bctx.createRadialGradient(ox + 150 * sc, oy + 150 * sc, 10, ox + 180 * sc, oy + 220 * sc, 300 * sc);
-    rg.addColorStop(0, 'rgba(255,255,255,.26)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    const cx = (bb.x0 + bb.x1) / 2, cy = bb.y0 + (bb.y1 - bb.y0) * 0.32;
+    const rg = bctx.createRadialGradient(cx - 40, cy, 10, cx, cy + 120, Math.max(220, (bb.x1 - bb.x0) * 0.85));
+    rg.addColorStop(0, 'rgba(255,255,255,.28)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
     bctx.fillStyle = rg; bctx.fillRect(0, 0, CW, CH);
     bctx.globalCompositeOperation = 'destination-in';
     bctx.drawImage(maskCanvas, 0, 0);
@@ -178,7 +162,7 @@
     ctx.clearRect(0, 0, CW, CH);
     drawBackground(ctx);
     const sil = SILS[S.sil];
-    if(!sil.free){
+    if(!sil.free && curArt){
       // 1) 바탕 원단
       ctx.drawImage(baseCanvas, 0, 0);
     }
@@ -192,21 +176,13 @@
     cctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(clipCanvas, 0, 0);
     if(sil.free){ ctx.setTransform(1, 0, 0, 1, 0, 0); return; }
-    // 3) 옷 테두리 · 솔기 · 단추
-    ctx.save();
-    ctx.setTransform(sc, 0, 0, sc, ox, oy);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(74,54,44,.55)'; ctx.lineWidth = 2.4;
-    for(const p of sil.parts) ctx.stroke(new Path2D(p));
-    ctx.strokeStyle = 'rgba(74,54,44,.32)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
-    for(const s of (sil.seams || [])) ctx.stroke(new Path2D(s));
-    ctx.setLineDash([]);
-    for(const [bx, by] of (sil.buttons || [])){
-      ctx.beginPath(); ctx.arc(bx, by, 4.6, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,252,244,.95)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(90,60,40,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+    // 3) 수채화 펜선 도안을 맨 위에 (원단·패턴·도장 위로 잉크가 살짝 비침)
+    if(curArt){
+      ctx.save();
+      ctx.globalAlpha = 0.96;
+      ctx.drawImage(curArt.ink, 0, 0);
+      ctx.restore();
     }
-    ctx.restore();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   function requestRender(){
@@ -222,7 +198,6 @@
     if(tileCache[key]) return tileCache[key];
     const col = PAINTS[S.paint].hex;
     const t = document.createElement('canvas');
-    const d = document.createElement('canvas').getContext('2d');
     if(S.pattern === 'stripe'){
       t.width = 30; t.height = 30;
       const c = t.getContext('2d');
@@ -365,7 +340,6 @@
     return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height };
   }
   function insideGarment(p){
-    // 마스크 픽셀 검사 (대략 4px 간격 샘플)
     const x = Math.round(p.x), y = Math.round(p.y);
     if(x < 0 || y < 0 || x >= CW || y >= CH) return false;
     const d = mctx.getImageData(x, y, 1, 1).data;
@@ -407,21 +381,39 @@
     if(fabLine) fabLine.hidden = free;
     const paintLabel = LP.$('couture-paint-label');
     if(paintLabel) paintLabel.textContent = free ? '그림·도장 색' : '도장 색';
-    canvas.setAttribute('aria-label', free ? '자유 도안 캔버스 (빈 화면)' : '옷 디자인 캔버스');
+    canvas.setAttribute('aria-label', free ? '자유 도안 캔버스 (빈 화면)' : '오뜨꾸뛰르 옷 디자인 캔버스');
   }
   function selectSil(id){
-    if(!SILS[id] || S.sil === id) return;
+    if(!SILS[id]) return;
+    const sil = SILS[id];
+    if(S.sil === id && (sil.free || (curArt && curArt.id === sil.art))) return;
     S.sil = id;
-    clearDeco();
-    needBase = true;
+    dctx.setTransform(1, 0, 0, 1, 0, 0);
+    dctx.clearRect(0, 0, CW, CH);
     document.querySelectorAll('#couture-silhouette .sil').forEach(c => c.classList.toggle('on', c.dataset.sil === id));
     syncFreeUI();
-    if(SILS[id].free){
+    if(sil.free){
+      curArt = null;
       selectPattern('free');
+      needBase = true;
+      render();
       LP.toast('✏️ 자유 도안! 붓으로 옷을 그리고 도장·패턴도 찍어 보세요!', 2200);
+    } else if(artCache[sil.art]){
+      curArt = artCache[sil.art];
+      needBase = true;
+      render();
+    } else {
+      curArt = null;
+      needBase = true;
+      render();
+      loadArt(sil.art).then(rec => {
+        if(S.sil !== id) return;
+        curArt = rec;
+        needBase = true;
+        render();
+      }).catch(e => { console.warn(e); LP.toast('옷 도안을 불러오지 못했어요 😢'); });
     }
     LP.sfx.popSoft();
-    render();
   }
   function selectFabric(i){
     if(SILS[S.sil].free) return;
@@ -511,10 +503,6 @@
     decoCanvas = mk(); dctx = decoCanvas.getContext('2d');
     clipCanvas = mk(); cctx = clipCanvas.getContext('2d');
 
-    sc = Math.min(CW * 0.92 / 360, CH * 0.92 / 450);
-    ox = (CW - 360 * sc) / 2;
-    oy = (CH - 450 * sc) / 2;
-
     buildSwatches();
     syncFreeUI();
     document.querySelectorAll('#couture-silhouette .sil').forEach(b => LP.tap(b, () => selectSil(b.dataset.sil)));
@@ -532,6 +520,10 @@
 
     needBase = true;
     render();
+    loadArt('dress').then(rec => {
+      if(S.sil === 'dress'){ curArt = rec; needBase = true; render(); }
+    }).catch(e => console.warn(e));
+    loadArt('trench'); loadArt('tutu'); loadArt('beret');
     LP.loadImg('assets/room-atelier.webp').catch(() => {});
   }
 
@@ -539,7 +531,7 @@
     enter(){ requestRender(); },
     leave(){ drawing = false; },
     state: S,
-    debug: { selectSil, selectPattern, selectStamp, selectFabric, selectPaint, render, newOutfit }
+    debug: { selectSil, selectPattern, selectStamp, selectFabric, selectPaint, render, newOutfit, loadArt, artCache }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
