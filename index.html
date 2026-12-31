@@ -51,6 +51,7 @@
     <footer class="entry-foot">
       <button id="enter-btn" class="primary-btn enter-btn" type="button">🗝️ 파란 문 열고 들어가기</button>
     </footer>
+    <div class="copy-line">© 2026 루시쌤 (@lucy_ssam_2000) · 무단 복제·재배포·상업적 이용 금지</div>
   </div>
 </section>
 
@@ -104,6 +105,7 @@
         </button>
       </div>
       <div class="hub-foot">마음 가는 방을 톡 눌러 들어가 보세요 ✨</div>
+      <div class="copy-line hub-copy">© 2026 루시쌤 (@lucy_ssam_2000) · 무단 복제·재배포·상업적 이용 금지</div>
     </div>
   </div>
 </section>
@@ -165,7 +167,7 @@
           <p class="ctrl-hint" id="drink-hint">🫗 버튼을 길게 꾹 누르면 쪼르륵~ 컵에 가득 따라져요!</p>
           <div class="btn-row two">
             <button id="drink-pour" class="hold-btn pour-btn" type="button">🫗 길게 눌러 따르기</button>
-            <button id="drink-whip" class="hold-btn whip-btn" type="button">🍦 휘핑크림 쭉~</button>
+            <button id="drink-whip" class="hold-btn whip-btn" type="button">🍦 휘핑 짜기</button>
           </div>
           <div class="chip-row" id="drink-toppings">
             <button class="chip top" type="button" data-topping="marsh"><span class="ci">🍬</span>마시멜로 톡톡</button>
@@ -229,6 +231,11 @@
             <button class="chip fchip" type="button" data-filter="bw"><span class="ci">🎞️</span>빈티지 흑백</button>
             <button class="chip fchip on" type="button" id="snap-stamp-btn" aria-pressed="true">📅 PARIS 2026</button>
           </div>
+          <div class="snap-airow">
+            <button class="chip ai-chip on" type="button" id="snap-cutout" aria-pressed="true">✂️ 자동 누끼</button>
+            <button class="chip ai-chip on" type="button" id="snap-sticker" aria-pressed="true">🤍 흰 스티커 테두리</button>
+          </div>
+          <div class="ai-note" id="snap-ai-note">🔒 사진은 휴대폰 안에서만 처리돼요</div>
           <div class="btn-row">
             <button id="snap-shoot" class="primary-btn shoot-btn" type="button">📸 찍기</button>
             <button id="snap-save" class="ghost-btn" type="button" disabled>💾 저장</button>
@@ -259,10 +266,16 @@
           <button class="chip abg" type="button" data-artbg="seine"><span class="ci">🌅</span>센 강</button>
           <button class="chip abg" type="button" data-artbg="mona"><span class="ci">🖼️</span>모나리자 따라 그리기</button>
         </div>
-        <div class="art-stage" id="art-stage">
-          <img id="art-bg-img" class="art-under-img" alt="" draggable="false" hidden>
-          <img id="art-guide-img" class="art-guide-img" src="assets/mona-lisa-trace.webp" alt="모나리자 따라 그리기 반투명 선화 가이드" draggable="false" hidden>
-          <canvas id="art-canvas" width="750" height="1120" aria-label="그림 그리는 캔버스"></canvas>
+        <div class="art-wrap" id="art-wrap">
+          <div class="art-mini" id="art-mini" hidden>
+            <div class="art-mini-frame"><img id="art-mini-img" alt="원본 그림 컬러 미리보기" draggable="false"></div>
+            <div class="art-mini-cap" id="art-mini-cap">원본</div>
+          </div>
+          <div class="art-stage" id="art-stage">
+            <img id="art-bg-img" class="art-under-img" alt="" draggable="false" hidden>
+            <img id="art-guide-img" class="art-guide-img" src="assets/mona-lisa-trace.webp" alt="따라 그리기 반투명 선화 가이드" draggable="false" hidden>
+            <canvas id="art-canvas" width="750" height="1120" aria-label="그림 그리는 캔버스"></canvas>
+          </div>
         </div>
         <div class="guide-row" id="art-guide-row" hidden>
           <label for="art-guide-opacity">🖼️ 가이드 진하기</label>
@@ -301,6 +314,7 @@
           <button class="chip sil" type="button" data-sil="trench"><span class="ci">🧥</span>파리 트렌치코트</button>
           <button class="chip sil" type="button" data-sil="tutu"><span class="ci">🩰</span>발레리나 튜튀</button>
           <button class="chip sil" type="button" data-sil="beret"><span class="ci">🎩</span>베레모 셋업</button>
+          <button class="chip sil sil-free" type="button" data-sil="free"><span class="ci">✏️</span>자유 도안 (빈 화면)</button>
         </div>
         <div class="couture-stage" id="couture-stage">
           <canvas id="couture-canvas" width="900" height="1100" aria-label="옷 디자인 캔버스"></canvas>
@@ -308,7 +322,7 @@
         </div>
       </div>
       <div class="ctrl-col couture-ctrl">
-        <div class="ctrl-line">
+        <div class="ctrl-line" id="couture-fabric-line">
           <span class="ctrl-label">원단 색</span>
           <div class="swatches" id="couture-colors" role="listbox" aria-label="원단 색"></div>
         </div>
@@ -321,7 +335,7 @@
           </div>
         </div>
         <div class="ctrl-line">
-          <span class="ctrl-label">도장 색</span>
+          <span class="ctrl-label" id="couture-paint-label">도장 색</span>
           <div class="swatches" id="couture-paint" role="listbox" aria-label="패턴과 도장 색"></div>
         </div>
         <div class="ctrl-line">

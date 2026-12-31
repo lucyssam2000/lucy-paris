@@ -14,26 +14,34 @@
     '🔪 바게트 위를 콕- 하고 옆으로 쓱 그어 잘라 보세요!',
     '🧈 바게트 속에 황금 버터를 슥슥 발라 보세요!',
     '🥓 재료를 쏙쏙 넣고 뚜껑을 닫아 완성해요!',
-    '🥖 완성! 냠냠 먹어 보거나 새 샌드위치를 만들어요!'
+    '🥖 완성! 😋 냠냠을 눌러 끝까지 다 먹어 봐요!'
   ];
+  const J_HINT_EATEN = '🎉 다 먹었어! 맛있었어요! 또 먹으려면 🔄 새 샌드위치!';
   const D_HINTS = [
     '🫗 버튼을 길게 꾹 누르면 쪼르륵~ 컵에 가득 따라져요!',
-    '🍦 휘핑크림 버튼을 길게 눌러 빙글빙글 솟아오르게 해요!',
+    '🍦 휘핑 짜기를 누르고, 컵 위에 손가락으로 뱅글뱅글 짜 올려 보세요!',
     '🍬 마시멜로·시나몬을 톡톡 올려 보세요!',
     '☕ 완성! 🥤 마셔 보기를 눌러 냠냠!'
   ];
 
+  // 잠봉뵈르: 한 입씩 베어 문 자리 (오른쪽 → 왼쪽). EAT_TOTAL번 누르면 싹 사라짐!
+  const EAT_TOTAL = 7;
+  const BITE_RX = 60, BITE_RY = 114, BITE_CY = 402;
+  const BITES = Array.from({ length: EAT_TOTAL - 1 }, (_, k) => ({ x: 695 - k * 75, y: BITE_CY }));
+
   const S = {
     tab: 'jambon',
-    jambon: { step: 0, cut: false, lidT: 0, lidAnim: null, butter: 0, ingredients: [], bitten: 0, doneAt: 0 },
-    drink: { step: 0, kind: 'cocoa', fill: 0, cream: 0, marsh: 0, cinna: 0, done: false, drank: 0, cinnaAt: -1, marshAt: -1 },
-    pourHeld: false, whipHeld: false,
+    jambon: { step: 0, cut: false, lidT: 0, lidAnim: null, butter: 0, ingredients: [], eaten: 0, eatAnim: null, crumbs: [], doneAt: 0 },
+    drink: { step: 0, kind: 'cocoa', fill: 0, cream: 0, marsh: 0, cinna: 0, done: false, drank: 0, cinnaAt: -1, marshAt: -1, whipped: false, creamTop: 0 },
+    pourHeld: false, whipMode: false,
     pourLoop: null, lastSlather: 0, lastSquirt: 0
   };
 
   let active = false, rafId = 0, lastNow = 0;
   let drag = null; // { minX, maxX, lastX, lastY, moved }
   let lastButterPt = null;
+  let sandCanvas, sandCtx;      // 샌드위치만 따로 그려서 베어 문 자리만큼 오려냅니다
+  let creamCanvas, creamCtx;    // 손가락으로 직접 짠 휘핑크림 레이어
 
   /* ---------- 도형 도우미 ---------- */
   function rr(c, x, y, w, h, r){
@@ -215,19 +223,6 @@
       ellipse(ctx, -278 + d.x * 556, -58 + ((d.y + 0.42) % 1) * 52, d.r, d.r * 0.8); ctx.fill();
     }
     ctx.restore();
-    // 냠냠 베어 문 자국
-    if(S.jambon.bitten > 0){
-      for(let i = 0; i < S.jambon.bitten; i++){
-        const bx = 210 - i * 74, by = -52 + (i % 2) * 20;
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = '#fbf2e1';
-        ctx.beginPath(); ctx.arc(bx, by, 32, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(170,105,50,.45)'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(bx, by, 32, 0.15, Math.PI - 0.15); ctx.stroke();
-        ctx.restore();
-      }
-    }
     ctx.restore();
   }
 
@@ -310,6 +305,82 @@
     ctx.restore();
   }
 
+  /* ---------- 먹기(베어 물기) ---------- */
+  const rndCrumb = seeded(909);
+  const LEFTOVER_CRUMBS = Array.from({ length: 18 }, () => ({
+    x: 360 + rndCrumb() * 180, y: 420 + (rndCrumb() - 0.5) * 30, r: 2.5 + rndCrumb() * 4.5, a: 0.55 + rndCrumb() * 0.35, rot: rndCrumb() * 3
+  }));
+  const CRUMB_COLS = ['#e2aa60', '#f3d39a', '#cf9548', '#f7e6c2'];
+
+  function drawSandwichLayer(t){
+    const main = ctx;
+    ctx = sandCtx;
+    sandCtx.setTransform(1, 0, 0, 1, 0, 0);
+    sandCtx.clearRect(0, 0, W, H);
+    drawBottomHalf();
+    S.jambon.ingredients.forEach((id, i) => drawIngredient(id, i, t));
+    drawLid(t, S.jambon.ingredients.length * 12);
+    ctx = main;
+  }
+  function spawnCrumbs(b){
+    const J = S.jambon;
+    for(let i = 0; i < 12; i++){
+      J.crumbs.push({
+        x: b.x + LP.rand(-26, 30), y: b.y + LP.rand(-80, 80),
+        vx: LP.rand(-70, 120), vy: LP.rand(-150, -30),
+        rot: LP.rand(0, 6), vr: LP.rand(-7, 7),
+        r: LP.rand(2.5, 6), life: LP.rand(0.55, 0.95), max: 0.95,
+        col: CRUMB_COLS[Math.floor(Math.random() * CRUMB_COLS.length)]
+      });
+    }
+  }
+  function stepCrumbs(dt){
+    const J = S.jambon;
+    if(!J.crumbs.length) return;
+    for(const c of J.crumbs){
+      c.vy += 520 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.life -= dt;
+    }
+    J.crumbs = J.crumbs.filter(c => c.life > 0);
+  }
+  function drawEatingCrumbs(){
+    const J = S.jambon;
+    if(!J.crumbs.length) return;
+    ctx.save();
+    for(const c of J.crumbs){
+      if(c.life <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, c.life / (c.max * 0.6)));
+      ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+      ctx.fillStyle = c.col;
+      rr(ctx, -c.r, -c.r * 0.7, c.r * 2, c.r * 1.4, c.r * 0.5); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawAllEaten(t){
+    // 다 먹은 도마 위: 부스러기만 쏠쏠 + 반짝반짝
+    ctx.save();
+    for(const c of LEFTOVER_CRUMBS){
+      ctx.save();
+      ctx.globalAlpha = c.a;
+      ctx.translate(450 + (c.x - 450), c.y + 34); ctx.rotate(c.rot);
+      ctx.fillStyle = CRUMB_COLS[Math.floor(c.rot * 10) % CRUMB_COLS.length];
+      rr(ctx, -c.r, -c.r * 0.7, c.r * 2, c.r * 1.4, c.r * 0.5); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    if(S.jambon.doneAt && t - S.jambon.doneAt < 1800){
+      const p = (t - S.jambon.doneAt) / 1800;
+      ctx.save(); ctx.globalAlpha = 1 - p;
+      ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for(let k = 0; k < 8; k++){
+        const a = k / 8 * Math.PI * 2 + p * 2;
+        ctx.fillText('✨', 450 + Math.cos(a) * (130 + p * 170), 420 + Math.sin(a) * (60 + p * 80));
+      }
+      ctx.restore();
+    }
+  }
+
   function drawJambon(t){
     drawTable(t);
     drawBoard();
@@ -317,12 +388,33 @@
     drawSprig(806, 656, true);
 
     const J = S.jambon;
-    const stackH = J.ingredients.length * 12;
-    drawBottomHalf();
-    // 재료 층
-    J.ingredients.forEach((id, i) => drawIngredient(id, i, t));
-    // 뚜껑
-    drawLid(t, stackH);
+    if(J.eaten >= EAT_TOTAL){
+      drawAllEaten(t);
+      drawEatingCrumbs();
+    } else {
+      drawSandwichLayer(t);
+      // 베어 문 자리만큼 오려내기 (겹쳐도 안 닫히도록 반시계 방향으로 빼기)
+      if(J.eaten > 0){
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        for(let k = 0; k < J.eaten && k < BITES.length; k++){
+          const b = BITES[k];
+          let prog = 1;
+          if(J.eatAnim && J.eatAnim.k === k && t - J.eatAnim.start < 220){
+            prog = easeOut(Math.max(0, (t - J.eatAnim.start) / 220));
+          }
+          ctx.moveTo(b.x + BITE_RX * prog, b.y);
+          ctx.ellipse(b.x, b.y, BITE_RX * prog, BITE_RY * prog, 0, 0, Math.PI * 2, true);
+        }
+        ctx.clip();
+        ctx.drawImage(sandCanvas, 0, 0);
+        ctx.restore();
+      } else {
+        ctx.drawImage(sandCanvas, 0, 0);
+      }
+      drawEatingCrumbs();
+    }
 
     // 자르기 가이드 (아직 안 잘랐을 때)
     if(J.step === 0 && !J.cut){
@@ -348,7 +440,7 @@
       ctx.restore();
     }
     // 완성 반짝임
-    if(J.step === 3 && J.doneAt && t - J.doneAt < 1600){
+    if(J.step === 3 && J.eaten === 0 && J.doneAt && t - J.doneAt < 1600){
       const p = (t - J.doneAt) / 1600;
       ctx.save(); ctx.globalAlpha = (1 - p);
       ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -424,6 +516,7 @@
       updateHint(); updateSteps();
       LP.sfx.ding();
       setTimeout(() => { LP.sfx.sparkle(); showBadge('완성! 🥖'); sparksAt(450, 350, 16, ['✨','💫','⭐','🥖','💛','🌸']); }, 480);
+      LP.host.cheer('cafe', '와, 파리지앵 같아!');
     } else {
       LP.sfx.popSoft();
       LP.toast('이미 완성했어요! 😋 냠냠 눌러 보거나 새로 만들어요');
@@ -432,16 +525,32 @@
   function yumJambon(){
     const J = S.jambon;
     if(J.step !== 3){ LP.toast('뚜껑을 먼저 닫아 완성해 주세요! 🥖'); return; }
-    if(J.bitten >= 3){
-      LP.toast('냠냠! 배부르겠어요 😆 새 샌드위치를 만들어 볼까요?');
+    if(J.eaten >= EAT_TOTAL){
+      LP.toast('🎉 다 먹었어! 🔄 새 샌드위치로 또 만들어 볼까? 😋');
+      return;
     }
-    J.bitten = Math.min(3, J.bitten + 1);
+    const k = J.eaten;
+    J.eaten++;
     LP.sfx.nom();
-    sparksAt(450, 350, 6, ['😋','💛','✨']);
+    if(J.eaten >= EAT_TOTAL){
+      J.eatAnim = null;
+      J.doneAt = performance.now();
+      spawnCrumbs({ x: 300, y: 440 });
+      showBadge('🎉 다 먹었어! 맛있었어요!', true);
+      sparksAt(450, 380, 18, ['🎉','✨','😋','💛','⭐']);
+      LP.sfx.ding(); LP.sfx.sparkle();
+      updateHint();
+      LP.host.cheer('cafe', '냠냠! 정말 잘한다 👏');
+    } else {
+      J.eatAnim = { k: k, start: performance.now() };
+      spawnCrumbs(BITES[k]);
+      sparksAt(450, 380, 5, ['😋','✨','💛']);
+      updateHint();
+    }
   }
   function newJambon(){
     S.jambon.step = 0; S.jambon.cut = false; S.jambon.lidT = 0; S.jambon.lidAnim = null;
-    S.jambon.butter = 0; S.jambon.ingredients = []; S.jambon.bitten = 0; S.jambon.doneAt = 0;
+    S.jambon.butter = 0; S.jambon.ingredients = []; S.jambon.eaten = 0; S.jambon.eatAnim = null; S.jambon.crumbs = []; S.jambon.doneAt = 0;
     bctx.clearRect(0, 0, W, H);
     syncIngredientChips();
     hideBadge();
@@ -541,7 +650,7 @@
 
     const D = S.drink, col = drinkColors();
     const surfY = drinkSurfaceY();
-    const creamTopY = surfY - (D.cream > 0 ? 16 + D.cream * 104 : 0);
+    const creamTopY = D.creamTop > 0 ? Math.min(D.creamTop, surfY - 20) : surfY;
 
     // 컵 안 유리
     ctx.save();
@@ -621,37 +730,19 @@
       ctx.restore();
     }
 
-    // 휘핑크림 (빙글빙글 솟아오름)
-    if(D.cream > 0.001){
-      const loops = Math.max(1, Math.floor(D.cream * 13));
-      const tg2 = S.drink;
+    // 손가락으로 직접 짠 휘핑크림 (입체 그림자)
+    if(D.creamPainted){
       ctx.save();
-      // 그림자
-      ctx.fillStyle = 'rgba(120,80,50,.14)';
-      ellipse(ctx, 450, surfY + 4, 68, 12); ctx.fill();
-      for(let i = 0; i < loops; i++){
-        const frac = i / 13;
-        const r = 58 - frac * 42;
-        const wob = D.whipHeld ? Math.sin(t / 60 + i) * 3 : Math.sin(t / 500 + i) * 1.2;
-        const x = 450 + Math.cos(i * 0.95) * (r * 0.42) + wob;
-        const y = surfY - 14 - i * 7.6;
-        const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, 2, x, y, r);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(0.72, '#fffaf4');
-        g.addColorStop(1, '#f0e2d6');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(210,180,160,.35)'; ctx.lineWidth = 3; ctx.stroke();
-      }
-      if(D.cream >= 0.999){
-        // 뾰족한 꼭지
-        const topY = surfY - 14 - 12 * 7.6;
-        ctx.fillStyle = '#fffdf9';
-        ctx.beginPath();
-        ctx.moveTo(430, topY + 4); ctx.quadraticCurveTo(452, topY - 44, 468, topY - 4); ctx.quadraticCurveTo(450, topY + 8, 430, topY + 4);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(210,180,160,.4)'; ctx.lineWidth = 3; ctx.stroke();
-      }
+      ctx.shadowColor = 'rgba(110,72,45,.34)';
+      ctx.shadowBlur = 12; ctx.shadowOffsetY = 7;
+      ctx.drawImage(creamCanvas, 0, 0);
+      ctx.restore();
+    }
+    // 지금 짜는 중 표시 (짤주머니 끝)
+    if(S.whipMode && drag && drag.whip && whipLast){
+      ctx.save();
+      ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🍦', whipLast.x + 6, whipLast.y - 30);
       ctx.restore();
     }
 
@@ -717,6 +808,124 @@
     }
   }
 
+  /* ---------- 휘핑크림: 손가락으로 직접 뱅글뱅글 짜기 ---------- */
+  const WHIP = { rx: 140, ry: 165, r: 34, doneCov: 0.5, fodderCov: 0.25 };
+  let whipLast = null, lastCreamCheck = 0;
+
+  function whipZoneCenter(){ return { x: 450, y: drinkSurfaceY() + 2 }; }
+  function inWhipZone(x, y){
+    const c = whipZoneCenter();
+    if(y > c.y + 2) return false;
+    const dx = (x - c.x) / WHIP.rx, dy = (y - c.y) / WHIP.ry;
+    return dx * dx + dy * dy <= 1;
+  }
+  function creamStamp(x, y, r){
+    const r2 = r * LP.rand(0.86, 1.14);
+    creamCtx.save();
+    // 아래쪽 입체 그림자
+    const sg = creamCtx.createRadialGradient(x, y + r2 * 0.24, r2 * 0.12, x, y + r2 * 0.2, r2 * 1.06);
+    sg.addColorStop(0, 'rgba(118,78,50,.24)'); sg.addColorStop(1, 'rgba(118,78,50,0)');
+    creamCtx.fillStyle = sg;
+    creamCtx.beginPath(); creamCtx.ellipse(x, y + r2 * 0.22, r2 * 1.02, r2 * 0.9, 0, 0, Math.PI * 2); creamCtx.fill();
+    // 크림 몸통
+    const g = creamCtx.createRadialGradient(x - r2 * 0.3, y - r2 * 0.34, r2 * 0.05, x, y, r2);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.66, 'rgba(255,251,244,1)');
+    g.addColorStop(0.9, 'rgba(247,233,222,.97)');
+    g.addColorStop(1, 'rgba(240,222,208,0)');
+    creamCtx.fillStyle = g;
+    creamCtx.beginPath(); creamCtx.arc(x, y, r2, 0, Math.PI * 2); creamCtx.fill();
+    // 반짝 하이라이트
+    creamCtx.fillStyle = 'rgba(255,255,255,.92)';
+    creamCtx.beginPath();
+    creamCtx.ellipse(x - r2 * 0.28, y - r2 * 0.34, r2 * 0.32, r2 * 0.19, LP.rand(-0.95, -0.45), 0, Math.PI * 2);
+    creamCtx.fill();
+    creamCtx.restore();
+  }
+  function whipCoverage(){
+    const surfY = drinkSurfaceY();
+    const y0 = Math.max(0, Math.round(surfY - 165));
+    const H2 = Math.min(H - y0, 174);
+    const d = creamCtx.getImageData(450 - 140, y0, 280, H2).data;
+    let hit = 0, total = 0, topY = 0;
+    const rx = 116, ry = 92, cy = surfY - 52;
+    for(let yy = 0; yy < H2; yy += 3){
+      for(let xx = 0; xx < 280; xx += 3){
+        const a = d[(yy * 280 + xx) * 4 + 3];
+        const ax = 450 - 140 + xx, ay = y0 + yy;
+        if(a > 70 && (topY === 0 || ay < topY)) topY = ay;
+        const dx = (ax - 450) / rx, dy = (ay - cy) / ry;
+        if(dx * dx + dy * dy <= 1){ total++; if(a > 120) hit++; }
+      }
+    }
+    return { cov: total ? hit / total : 0, topY: topY };
+  }
+  function checkCream(){
+    const D = S.drink;
+    const r = whipCoverage();
+    D.cream = LP.clamp(r.cov, 0, 1);
+    D.creamTop = r.topY;
+    if(!D.whipped && D.cream >= WHIP.doneCov){
+      D.whipped = true;
+      if(D.step < 2){ D.step = 2; }
+      LP.sfx.ding();
+      sparksAt(450, 210, 10, ['🍦','✨','💫']);
+      updateSteps(); updateHint();
+      LP.toast('🍦 휘핑크림 완성! 이제 토핑을 톡톡 올려 보세요 🍬');
+      LP.host.cheer('cafe', '와, 파리지앵 같아!');
+    } else if(D.step < 2 && D.cream >= 0.06){
+      updateHint();
+    }
+  }
+  function paintWhip(p){
+    const x = p.x, y = p.y + 26;
+    if(!inWhipZone(x, y)) return;
+    if(whipLast){
+      const dist = Math.hypot(x - whipLast.x, y - whipLast.y);
+      if(dist < WHIP.r * 0.45) return;
+      const steps = Math.max(1, Math.floor(dist / (WHIP.r * 0.55)));
+      for(let k = 1; k <= steps; k++){
+        const px = whipLast.x + (x - whipLast.x) * k / steps;
+        const py = whipLast.y + (y - whipLast.y) * k / steps;
+        if(inWhipZone(px, py)) creamStamp(px, py, WHIP.r);
+      }
+    } else {
+      creamStamp(x, y, WHIP.r);
+    }
+    whipLast = { x: x, y: y };
+    S.drink.creamPainted = true;
+    const now = performance.now();
+    if(now - lastCreamCheck > 120){ lastCreamCheck = now; checkCream(); }
+    if(now - S.lastSquirt > 105){ S.lastSquirt = now; LP.sfx.squirt(); }
+  }
+  function syncWhipUI(){
+    const btn = LP.$('drink-whip');
+    if(btn){
+      btn.classList.toggle('active', S.whipMode);
+      btn.setAttribute('aria-pressed', String(S.whipMode));
+    }
+  }
+  function toggleWhipMode(){
+    const D = S.drink;
+    if(D.whipped){
+      LP.toast('🍦 휘핑크림 완성! 이제 토핑을 톡톡 올려 보세요 🍬');
+      return;
+    }
+    if(D.fill < 0.999){
+      LP.toast('먼저 컵에 가득 따라 주세요! 🫗');
+      return;
+    }
+    S.whipMode = !S.whipMode;
+    whipLast = null;
+    syncWhipUI();
+    LP.sfx.popSoft();
+  }
+  function exitWhipMode(){
+    if(!S.whipMode) return;
+    S.whipMode = false; whipLast = null;
+    syncWhipUI();
+  }
+
   /* ---------- 코코아 동작 ---------- */
   function startPour(){
     const D = S.drink;
@@ -731,24 +940,10 @@
     S.pourHeld = false;
     if(S.pourLoop){ S.pourLoop.stop(); S.pourLoop = null; }
   }
-  function startWhip(){
-    const D = S.drink;
-    if(D.fill < 0.5){
-      LP.toast('먼저 컵에 가득 따라 주세요! 🫗');
-      return;
-    }
-    if(D.cream >= 0.999){
-      LP.toast('휘핑크림이 벌써 산처럼 솟았어요! 🍦');
-      return;
-    }
-    S.whipHeld = true;
-    LP.sfx.squirt();
-  }
-  function stopWhip(){ S.whipHeld = false; }
   function addTopping(kind){
     const D = S.drink;
-    if(D.cream < 0.3){
-      LP.toast('휘핑크림을 먼저 쭉~ 짜 주세요! 🍦');
+    if(D.cream < 0.25){
+      LP.toast('휘핑크림을 먼저 짜 올려 주세요! 🍦');
       return;
     }
     if(kind === 'marsh'){
@@ -782,16 +977,20 @@
       return;
     }
     if(D.fill < 0.999){ LP.toast('컵에 가득 따라 주세요! 🫗'); return; }
-    if(D.cream < 0.999){ LP.toast('휘핑크림을 쭉~ 짜서 올려 주세요! 🍦'); return; }
+    if(!D.whipped){ LP.toast('🍦 휘핑 짜기로 휘핑크림을 짜 올려 주세요!'); return; }
     D.done = true; D.step = 3;
     updateSteps(); updateHint();
     LP.sfx.ding(); LP.sfx.sparkle();
     showBadge('완성! ☕');
     sparksAt(450, 360, 16, ['✨','💫','⭐','☕','🍬']);
+    LP.host.cheer('cafe', '정말 잘한다 👏');
   }
   function newDrink(){
-    stopPour(); stopWhip();
-    S.drink = { step: 0, kind: S.drink.kind, fill: 0, cream: 0, marsh: 0, cinna: 0, done: false, drank: false, drankAt: 0, marshAt: -1, cinnaAt: -1 };
+    stopPour();
+    exitWhipMode();
+    if(creamCtx) creamCtx.clearRect(0, 0, W, H);
+    S.drink = { step: 0, kind: S.drink.kind, fill: 0, cream: 0, marsh: 0, cinna: 0, done: false, drank: false, drankAt: 0, marshAt: -1, cinnaAt: -1, whipped: false, creamTop: 0, creamPainted: false };
+    whipLast = null;
     hideBadge();
     updateHint(); updateSteps();
     LP.sfx.popSoft();
@@ -807,14 +1006,14 @@
      ========================================================= */
   function updateHint(){
     if(S.tab === 'jambon'){
-      hints.jambon.textContent = J_HINTS[S.jambon.step];
+      hints.jambon.textContent = (S.jambon.step === 3 && S.jambon.eaten >= EAT_TOTAL) ? J_HINT_EATEN : J_HINTS[S.jambon.step];
     } else {
       hints.drink.textContent = D_HINTS[S.drink.step];
     }
     // 홀드 버튼 강조
     const pourBtn = LP.$('drink-pour'), whipBtn = LP.$('drink-whip');
     if(pourBtn) pourBtn.classList.toggle('ready', S.tab === 'drink' && S.drink.fill < 0.999 && S.drink.step === 0);
-    if(whipBtn) whipBtn.classList.toggle('ready', S.tab === 'drink' && S.drink.fill >= 0.999 && S.drink.cream < 0.999 && S.drink.step === 1);
+    if(whipBtn) whipBtn.classList.toggle('ready', S.tab === 'drink' && S.drink.fill >= 0.999 && !S.drink.whipped && S.drink.step === 1);
     const lidBtn = LP.$('jambon-lid');
     if(lidBtn) lidBtn.classList.toggle('pulse', S.tab === 'jambon' && S.jambon.step === 2 && S.jambon.ingredients.length > 0);
   }
@@ -828,9 +1027,10 @@
       el.classList.toggle('done', i < cur);
     });
   }
-  function showBadge(text){
+  function showBadge(text, long){
     if(!badgeEl) return;
     badgeEl.textContent = text;
+    badgeEl.classList.toggle('long', !!long);
     badgeEl.hidden = false;
     badgeEl.style.animation = 'none';
     void badgeEl.offsetWidth;
@@ -880,8 +1080,18 @@
         }
       }
     } else {
-      // 코코아: 컵을 문지르면? (휘핑 버튼이 주!) 그냥 톡 → 마시기
       const D = S.drink;
+      if(S.whipMode){
+        // 휘핑 짜기 모드: 손가락/마우스로 컵 위에 직접 휘핑크림을 짠다
+        if(D.fill < 0.999){ LP.toast('먼저 컵에 가득 따라 주세요! 🫗'); return; }
+        drag = { whip: true };
+        whipLast = null;
+        LP.sound.ensure();
+        paintWhip(p);
+        moveCursor(p, true, '🍦');
+        return;
+      }
+      // 완성된 컵을 톡 → 마시기
       if(D.done && p.x > 300 && p.x < 600 && p.y > 280 && p.y < 620){
         finishDrink();
       }
@@ -919,6 +1129,9 @@
         moveCursor(p, true, '🧈');
         butterMove(p);
       }
+    } else if(drag && drag.whip){
+      moveCursor(p, true, '🍦');
+      paintWhip(p);
     }
   }
   function onUp(e){
@@ -927,6 +1140,10 @@
       cutBaguette();
     } else if(S.tab === 'jambon' && S.jambon.step === 1){
       checkButterDone();
+    } else if(S.tab === 'drink' && drag.whip){
+      checkCream();
+      if(S.drink.whipped) exitWhipMode();
+      whipLast = null;
     }
     drag = null;
     moveCursor({ px: 0, py: 0 }, false);
@@ -956,19 +1173,8 @@
           updateSteps(); updateHint();
         }
       }
-      if(S.whipHeld){
-        D.cream = Math.min(1, D.cream + dt * 0.44);
-        if(now - S.lastSquirt > 105){ S.lastSquirt = now; LP.sfx.squirt(); }
-        if(D.cream >= 1){
-          D.cream = 1;
-          stopWhip();
-          if(D.step < 2){ D.step = 2; }
-          LP.sfx.ding();
-          sparksAt(450, 240, 10, ['🍦','✨','💫']);
-          updateSteps(); updateHint();
-        }
-      }
     }
+    if(J.crumbs.length) stepCrumbs(dt);
   }
   function render(now){
     ctx.clearRect(0, 0, W, H);
@@ -989,7 +1195,7 @@
      ========================================================= */
   function setTab(tab){
     if(S.tab === tab) return;
-    stopPour(); stopWhip();
+    stopPour(); exitWhipMode();
     S.tab = tab;
     document.querySelectorAll('#cafe-tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.cafeTab === tab));
     LP.$('cafe-jambon-panel').hidden = tab !== 'jambon';
@@ -1034,6 +1240,12 @@
     butterCanvas = document.createElement('canvas');
     butterCanvas.width = W; butterCanvas.height = H;
     bctx = butterCanvas.getContext('2d');
+    sandCanvas = document.createElement('canvas');
+    sandCanvas.width = W; sandCanvas.height = H;
+    sandCtx = sandCanvas.getContext('2d');
+    creamCanvas = document.createElement('canvas');
+    creamCanvas.width = W; creamCanvas.height = H;
+    creamCtx = creamCanvas.getContext('2d');
     stageCard = LP.$('cafe-stage-card');
     cursorEl = LP.$('cafe-cursor');
     badgeEl = LP.$('cafe-badge');
@@ -1051,7 +1263,7 @@
 
     document.querySelectorAll('#drink-kind .seg-btn').forEach(b => LP.tap(b, () => setDrinkKind(b.dataset.kind)));
     bindHold(LP.$('drink-pour'), startPour, stopPour);
-    bindHold(LP.$('drink-whip'), startWhip, stopWhip);
+    LP.tap(LP.$('drink-whip'), toggleWhipMode);
     document.querySelectorAll('#drink-toppings .chip').forEach(b => LP.tap(b, () => addTopping(b.dataset.topping)));
     LP.tap(LP.$('drink-done'), finishDrink);
     LP.tap(LP.$('drink-new'), newDrink);
@@ -1076,10 +1288,10 @@
     leave(){
       active = false;
       cancelAnimationFrame(rafId);
-      stopPour(); stopWhip();
+      stopPour(); exitWhipMode();
     },
     state: S,
-    debug: { cutBaguette, closeLid, newJambon, finishDrink }
+    debug: { cutBaguette, closeLid, newJambon, yumJambon, finishDrink, toggleWhipMode, checkCream }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

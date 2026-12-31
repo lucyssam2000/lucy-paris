@@ -224,6 +224,7 @@
       el.tray.hidden = true;
       scheduleLayout();
       LP.toast('파리 기념품 포장 완성! Bon Voyage 🇫🇷', 2800);
+      LP.host.cheer('shop', '봉주르! 완벽한 포장이야! 🎀');
     }, 1250);
   }
   function goldDust(){
@@ -381,8 +382,10 @@
     x.fillText('파리 기념품 포장 완성!', W / 2, H - 66);
     x.fillStyle = '#3e6f9e'; x.font = '34px Jua, sans-serif';
     x.fillText('Bon Voyage 🇫🇷  ·  ' + fmt(S.elapsed), W / 2, H - 22);
+    LP.drawWatermark(x, W, H);
     LP.downloadCanvas(c, 'paris-souvenir_' + LP.fileStamp() + '.png');
     LP.sfx.sparkle();
+    LP.host.cheer('shop');
   }
 
   /* ---------- 초기화 ---------- */

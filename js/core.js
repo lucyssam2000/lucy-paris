@@ -85,9 +85,13 @@
     seine: 'assets/bg-seine-sunset.webp',
     cafe: 'assets/bg-cafe-street.webp',
     mona: 'assets/mona-lisa-trace.webp',
+    'mona-orig': 'assets/mona-lisa-original.webp',
+    'eiffel-trace': 'assets/eiffel-trace.webp',
+    'seine-trace': 'assets/seine-trace.webp',
     'avatar-lucy': 'assets/avatar-lucy.webp',
     'avatar-rui': 'assets/avatar-rui.webp',
-    'avatar-lumi': 'assets/avatar-lumi.webp'
+    'avatar-lumi': 'assets/avatar-lumi.webp',
+    'lucy-face': 'assets/avatar-lucy-face.webp'
   };
   LP.preload = function(){
     Object.values(LP.ASSETS).forEach(src => { LP.loadImg(src).catch(() => {}); });
@@ -110,6 +114,26 @@
       console.error(e);
       LP.toast('저장에 실패했어요 😢');
     }
+  };
+
+  /* ---------- 저작권 서명 워터마크 (저장 이미지 우측 하단에 아주 작고 은은하게) ---------- */
+  LP.WATERMARK = '@lucy_ssam_2000';
+  LP.drawWatermark = function(c, w, h, opts){
+    opts = opts || {};
+    c.save();
+    const size = opts.size || Math.max(12, Math.round(Math.min(w, h) * 0.0205));
+    const pad = opts.pad == null ? Math.round(size * 0.8) : opts.pad;
+    c.font = '700 ' + size + 'px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    c.textAlign = 'right'; c.textBaseline = 'bottom';
+    try{ c.letterSpacing = '0.02em'; }catch(e){}
+    const x = w - pad, y = h - pad;
+    c.lineJoin = 'round';
+    c.lineWidth = Math.max(2, size * 0.24);
+    c.strokeStyle = 'rgba(255,253,248,.55)';
+    c.strokeText(LP.WATERMARK, x, y);
+    c.fillStyle = opts.color || 'rgba(104,82,64,.5)';
+    c.fillText(LP.WATERMARK, x, y);
+    c.restore();
   };
 
   /* ---------- 반짝이 ---------- */
@@ -300,6 +324,12 @@
       noise({ dur: .32, vol: .12, type: 'bandpass', f: 700, f2: 1700, q: 3, attack: .05 });
       tone({ f: 420, f2: 760, type: 'sine', dur: .22, vol: .09, delay: .05 });
     },
+    // 호스트 루시 박수 소리 (아주 작고 귀엽게)
+    cheer(){
+      tone({ f: 988, type: 'sine', dur: .08, vol: .07 });
+      tone({ f: 1319, type: 'sine', dur: .1, vol: .08, delay: .07 });
+      noise({ dur: .05, vol: .05, type: 'bandpass', f: 2400, q: 1.4, delay: .01 });
+    },
     // 카메라 셔터
     shutter(){
       noise({ dur: .035, vol: .34, type: 'bandpass', f: 3200, q: 1.6 });
@@ -403,6 +433,97 @@
   };
 
   /* =========================================================
+     호스트 루시 — 5개 방 코너에 상시 동행 (말풍선 + 박수, AI 음성 없음!)
+     ========================================================= */
+  const HOST_LINES = {
+    cafe: {
+      hello: ['봉주르! 맛있는 거 만들어 볼까? 🥐', '봉주르! 오늘은 뭘 먹어 볼까? ☕'],
+      cheer: ['와, 파리지앵 같아!', '정말 잘한다 👏', '냠냠! 최고야 😋', '파리 블랑제리에서 일해도 되겠어! 🥖']
+    },
+    snap: {
+      hello: ['봉주르! 예쁘게 찍어 줄게 📸', '봉주르! 어떤 파리 배경으로 찍을까? 🗼'],
+      cheer: ['봉주르! 너무 예뻐!', '정말 잘한다 👏', '와, 파리지앵 같아!', '파리 잡지 표지에 나와도 되겠어! ✨']
+    },
+    art: {
+      hello: ['봉주르! 오늘은 뭘 그려 볼까? 🎨', '봉주르! 천천히 따라 그려 봐 🖌️'],
+      cheer: ['와, 파리지앵 같아!', '정말 잘한다 👏', '색깔이 너무 예뻐! ✨', '몽마르트 화가들도 감탄하겠어! 🎨']
+    },
+    couture: {
+      hello: ['봉주르! 멋진 옷을 만들어 봐 👗', '봉주르! 오늘의 디자이너는 너야! ✨'],
+      cheer: ['와, 파리지앵 같아!', '정말 잘한다 👏', '파리 패션위크에 나가도 되겠어! 👗', '너무 예뻐! 봉주르! 💕']
+    },
+    shop: {
+      hello: ['봉주르! 선물 상자를 채워 볼까? 🎁', '봉주르! 주문 카드를 잘 보고 담아 줘 ✨'],
+      cheer: ['정말 잘한다 👏', '와, 파리지앵 같아!', '봉주르! 완벽한 포장이야! 🎀']
+    }
+  };
+  const HOST_ANCHOR = { cafe: 'cafe-stage-card', snap: 'snap-card', art: 'art-stage', couture: 'couture-stage', shop: 'shop-box-wrap' };
+  const hostTimers = {};
+
+  LP.host = {
+    el: {},
+    build(){
+      Object.keys(HOST_ANCHOR).forEach(room => {
+        const parent = LP.$(HOST_ANCHOR[room]);
+        if(!parent || LP.$('host-' + room)) return;
+        const d = document.createElement('div');
+        d.className = 'host host-' + room;
+        d.id = 'host-' + room;
+        d.setAttribute('aria-hidden', 'true');
+        d.innerHTML =
+          '<div class="host-bubble" id="host-bubble-' + room + '"></div>' +
+          '<div class="host-figure" id="host-figure-' + room + '">' +
+            '<span class="host-clap">👏</span>' +
+            '<img src="assets/avatar-lucy-face.webp" alt="" draggable="false">' +
+          '</div>';
+        parent.appendChild(d);
+        LP.host.el[room] = d;
+      });
+    },
+    say(room, text, opts){
+      opts = opts || {};
+      const d = LP.host.el[room] || LP.$('host-' + room);
+      if(!d || !text) return;
+      LP.host.el[room] = d;
+      const bubble = d.querySelector('.host-bubble');
+      const fig = d.querySelector('.host-figure');
+      bubble.textContent = text;
+      bubble.classList.remove('show');
+      void bubble.offsetWidth;
+      bubble.classList.add('show');
+      if(opts.clap){
+        fig.classList.remove('cheer');
+        void fig.offsetWidth;
+        fig.classList.add('cheer');
+        try{ LP.sfx.cheer(); }catch(e){}
+      } else {
+        fig.classList.remove('hop');
+        void fig.offsetWidth;
+        fig.classList.add('hop');
+      }
+      d.classList.add('talking');
+      clearTimeout(hostTimers[room]);
+      const ms = opts.ms || (opts.clap ? 2900 : 2400);
+      hostTimers[room] = setTimeout(() => {
+        bubble.classList.remove('show');
+        fig.classList.remove('cheer', 'hop');
+        d.classList.remove('talking');
+      }, ms);
+    },
+    greet(room){
+      const L = HOST_LINES[room];
+      if(!L) return;
+      LP.host.say(room, LP.pick(L.hello), { ms: 2600 });
+    },
+    cheer(room, text){
+      const L = HOST_LINES[room];
+      if(!L) return;
+      LP.host.say(room, text || LP.pick(L.cheer), { clap: true });
+    },
+    lines: HOST_LINES
+  };
+
+  /* =========================================================
      화면 이동
      ========================================================= */
   const SCREENS = ['entry','hub','cafe','snap','art','couture','shop'];
@@ -420,6 +541,10 @@
     }
     const nr = LP.rooms[name];
     if(nr && nr.enter){ try{ nr.enter(); }catch(e){ console.error(e); } }
+    if(HOST_LINES[name]){
+      const d = LP.host.el[name] || LP.$('host-' + name);
+      if(d){ try{ LP.host.greet(name); }catch(e){ console.error(e); } }
+    }
   };
   LP.initNav = function(){
     // 첫 사용자 제스처에서 오디오 깨우기 + BGM 시작
@@ -457,6 +582,7 @@
     if(LP._inited) return;
     LP._inited = true;
     LP.buildBars();
+    LP.host.build();
     LP.preload();
     LP.initNav();
   };

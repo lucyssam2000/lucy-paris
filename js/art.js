@@ -18,15 +18,16 @@
     { px: 5, label: '🖌️ 얇게' }, { px: 11, label: '🖌️ 보통' }, { px: 22, label: '🖌️ 굵게' }
   ];
   const BGS = {
-    paper: { src: null, name: '백지 이젤' },
-    eiffel: { src: 'assets/bg-eiffel-day.webp', name: '에펠탑' },
-    seine: { src: 'assets/bg-seine-sunset.webp', name: '센 강' },
-    mona: { src: 'assets/mona-lisa-trace.webp', name: '모나리자 따라 그리기' }
+    paper: { src: null, trace: null, name: '백지 이젤' },
+    eiffel: { src: 'assets/bg-eiffel-day.webp', trace: 'assets/eiffel-trace.webp', name: '에펠탑', cap: '🗼 에펠탑 원본', tip: '🗼 에펠탑 원본을 보고 연한 밑그림을 따라 그려 보세요!' },
+    seine: { src: 'assets/bg-seine-sunset.webp', trace: 'assets/seine-trace.webp', name: '센 강', cap: '🌅 센 강 원본', tip: '🌅 센 강 원본을 보고 연한 밑그림을 따라 그려 보세요!' },
+    mona: { src: 'assets/mona-lisa-original.webp', trace: 'assets/mona-lisa-trace.webp', name: '모나리자 따라 그리기', cap: '🖼️ 모나리자 원본', tip: '🖼️ 모나리자 원본(컬러)을 보고 선을 따라 색칠해 보세요!' }
   };
 
   const S = { bg: 'paper', color: '#3d5fb8', sizeIdx: 1, guideOpacity: 55, guideVisible: true, colorIdx: 6 };
 
   let canvas, ctx, stage, bgImg, guideImg, guideRow, guideRange, guideToggle, sizeBtn, paletteEl;
+  let miniEl, miniImgEl, miniCapEl; 
   let drawing = false, lastPt = null, prevMid = null, curPointer = null;
   const undoStack = [];
   const MAX_UNDO = 12;
@@ -106,32 +107,48 @@
     lastPt = null; prevMid = null;
   }
 
-  /* ---------- 배경 ---------- */
+  /* ---------- 배경 (에펠탑 · 센 강 · 모나리자 = 원본 미니 액자 + 연한 밑그림 가이드로 통일) ---------- */
   function applyBg(){
     const b = BGS[S.bg];
-    if(S.bg === 'mona'){
-      bgImg.hidden = true;
+    const tracing = S.bg !== 'paper';
+    bgImg.hidden = true;
+    if(tracing){
+      const traceSrc = b.trace;
+      if(guideImg.getAttribute('data-src') !== traceSrc){
+        guideImg.src = traceSrc;
+        guideImg.setAttribute('data-src', traceSrc);
+      }
+      guideImg.alt = b.name + ' 따라 그리기 반투명 선화 가이드';
       guideImg.hidden = !S.guideVisible;
       guideImg.style.opacity = String(S.guideOpacity / 100);
       guideRow.hidden = false;
-    } else if(S.bg === 'paper'){
-      bgImg.hidden = true; guideImg.hidden = true; guideRow.hidden = true;
+      miniEl.hidden = false;
+      if(miniImgEl.getAttribute('data-src') !== b.src){
+        miniImgEl.src = b.src;
+        miniImgEl.setAttribute('data-src', b.src);
+      }
+      miniImgEl.alt = b.cap + ' 컬러 미리보기';
+      miniCapEl.textContent = b.cap;
+      guideToggle.textContent = S.guideVisible ? '👁️ 가이드 숨기기' : '👁️ 가이드 보기';
+      guideToggle.classList.toggle('on', !S.guideVisible);
+      guideToggle.setAttribute('aria-pressed', String(S.guideVisible));
     } else {
-      bgImg.src = b.src; bgImg.hidden = false;
-      guideImg.hidden = true; guideRow.hidden = true;
+      guideImg.hidden = true; guideRow.hidden = true; miniEl.hidden = true;
     }
     document.querySelectorAll('#art-bg .abg').forEach(c => c.classList.toggle('on', c.dataset.artbg === S.bg));
   }
   function setBg(mode){
     if(!BGS[mode]) return;
     S.bg = mode; applyBg(); LP.sfx.popSoft();
-    if(mode === 'mona') LP.toast('🖼️ 모나리자 가이드 선을 따라 그려 보세요!', 1800);
+    const b = BGS[mode];
+    if(b.tip && miniEl) LP.toast(b.tip, 2200);
   }
   function setGuideOpacity(v){
     S.guideOpacity = LP.clamp(Number(v) || 0, 10, 100);
-    if(S.bg === 'mona' && S.guideVisible) guideImg.style.opacity = String(S.guideOpacity / 100);
+    if(S.bg !== 'paper' && S.guideVisible) guideImg.style.opacity = String(S.guideOpacity / 100);
   }
   function toggleGuide(){
+    if(S.bg === 'paper') return;
     S.guideVisible = !S.guideVisible;
     guideImg.hidden = !S.guideVisible;
     if(S.guideVisible) guideImg.style.opacity = String(S.guideOpacity / 100);
@@ -173,16 +190,9 @@
     ex.width = EW; ex.height = EH;
     const c = ex.getContext('2d');
     c.fillStyle = '#fffdf8'; c.fillRect(0, 0, EW, EH);
-    if(S.bg === 'eiffel' || S.bg === 'seine'){
+    if(S.bg !== 'paper' && S.guideVisible){
       try{
-        const im = await LP.loadImg(BGS[S.bg].src);
-        const s = Math.max(EW / im.naturalWidth, EH / im.naturalHeight);
-        const sw = EW / s, sh = EH / s;
-        c.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, 0, 0, EW, EH);
-      }catch(e){ console.warn(e); }
-    } else if(S.bg === 'mona' && S.guideVisible){
-      try{
-        const im = await LP.loadImg(BGS.mona.src);
+        const im = await LP.loadImg(BGS[S.bg].trace);
         c.save();
         c.globalAlpha = S.guideOpacity / 100;
         const s = Math.min(EW / im.naturalWidth, EH / im.naturalHeight);
@@ -192,9 +202,11 @@
       }catch(e){ console.warn(e); }
     }
     c.drawImage(canvas, 0, 0, EW, EH);
+    LP.drawWatermark(c, EW, EH);
     const tag = S.bg === 'mona' ? 'monalisa' : (S.bg === 'paper' ? 'eisel' : S.bg);
     LP.downloadCanvas(ex, 'paris-art_' + tag + '_' + LP.fileStamp() + '.png');
     LP.sfx.sparkle();
+    LP.host.cheer('art');
   }
 
   function init(){
@@ -209,6 +221,9 @@
     guideToggle = LP.$('art-guide-toggle');
     sizeBtn = LP.$('art-size');
     paletteEl = LP.$('art-palette');
+    miniEl = LP.$('art-mini');
+    miniImgEl = LP.$('art-mini-img');
+    miniCapEl = LP.$('art-mini-cap');
 
     buildPalette();
     applyBg();

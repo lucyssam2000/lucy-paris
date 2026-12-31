@@ -54,6 +54,13 @@
       seams: ['M58 266 C120 282 240 282 302 266', 'M46 296 C120 312 240 312 314 296'],
       buttons: []
     },
+    free: {
+      name: '자유 도안 (빈 화면)',
+      free: true,
+      parts: [],
+      seams: [],
+      buttons: []
+    },
     beret: {
       name: '베레모 셋업',
       parts: [
@@ -105,22 +112,39 @@
     c.strokeStyle = 'rgba(210,170,120,.35)'; c.setLineDash([2, 12]); c.lineWidth = 3; c.lineCap = 'round';
     rr(c, 18, 18, CW - 36, CH - 36, 30); c.stroke();
     c.restore();
-    // 바닥 그림자
-    c.save();
-    c.fillStyle = 'rgba(120,80,50,.16)';
-    c.beginPath(); c.ellipse(CW / 2, oy + 432 * sc, 190, 22, 0, 0, Math.PI * 2); c.fill();
-    c.restore();
-    // 옷걸이 폴 (아래)
-    c.save();
-    c.strokeStyle = 'rgba(180,140,95,.55)'; c.lineWidth = 10; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(CW / 2, oy + 400 * sc); c.lineTo(CW / 2, oy + 448 * sc); c.stroke();
-    c.beginPath(); c.moveTo(CW / 2 - 70, oy + 448 * sc); c.lineTo(CW / 2 + 70, oy + 448 * sc); c.stroke();
-    c.restore();
+    // 바닥 그림자 · 옷걸이 폴 (빈 화면 자유 도안은 종이만)
+    if(!SILS[S.sil].free){
+      c.save();
+      c.fillStyle = 'rgba(120,80,50,.16)';
+      c.beginPath(); c.ellipse(CW / 2, oy + 432 * sc, 190, 22, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+      c.save();
+      c.strokeStyle = 'rgba(180,140,95,.55)'; c.lineWidth = 10; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(CW / 2, oy + 400 * sc); c.lineTo(CW / 2, oy + 448 * sc); c.stroke();
+      c.beginPath(); c.moveTo(CW / 2 - 70, oy + 448 * sc); c.lineTo(CW / 2 + 70, oy + 448 * sc); c.stroke();
+      c.restore();
+    } else {
+      // 자유 도안: 종이 안쪽 아기자기한 점선 가이드
+      c.save();
+      c.strokeStyle = 'rgba(210,170,120,.22)'; c.setLineDash([14, 16]); c.lineWidth = 4; c.lineCap = 'round';
+      rr(c, 70, 70, CW - 140, CH - 140, 36); c.stroke();
+      c.restore();
+    }
   }
   function buildMaskAndBase(){
     const sil = SILS[S.sil];
     mctx.setTransform(1, 0, 0, 1, 0, 0);
     mctx.clearRect(0, 0, CW, CH);
+    if(sil.free){
+      // 자유 도안: 클리핑 없이 전체 캔버스에 자유롭게 그리기
+      mctx.fillStyle = '#ffffff';
+      mctx.fillRect(0, 0, CW, CH);
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.globalCompositeOperation = 'source-over';
+      bctx.clearRect(0, 0, CW, CH);
+      needBase = false;
+      return;
+    }
     mctx.setTransform(sc, 0, 0, sc, ox, oy);
     mctx.fillStyle = '#ffffff';
     for(const p of sil.parts) mctx.fill(new Path2D(p));
@@ -153,9 +177,12 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, CW, CH);
     drawBackground(ctx);
-    // 1) 바탕 원단
-    ctx.drawImage(baseCanvas, 0, 0);
-    // 2) 옷 안쪽에만 클리핑된 꾸밈
+    const sil = SILS[S.sil];
+    if(!sil.free){
+      // 1) 바탕 원단
+      ctx.drawImage(baseCanvas, 0, 0);
+    }
+    // 2) 꾸밈 (옷 모양은 옷 안쪽에만, 자유 도안은 캔버스 전체에)
     cctx.setTransform(1, 0, 0, 1, 0, 0);
     cctx.globalCompositeOperation = 'source-over';
     cctx.clearRect(0, 0, CW, CH);
@@ -164,8 +191,8 @@
     cctx.drawImage(maskCanvas, 0, 0);
     cctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(clipCanvas, 0, 0);
+    if(sil.free){ ctx.setTransform(1, 0, 0, 1, 0, 0); return; }
     // 3) 옷 테두리 · 솔기 · 단추
-    const sil = SILS[S.sil];
     ctx.save();
     ctx.setTransform(sc, 0, 0, sc, ox, oy);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -220,7 +247,7 @@
     const r = 27;
     if(S.pattern === 'free'){
       dctx.lineCap = 'round'; dctx.lineJoin = 'round';
-      dctx.strokeStyle = PAINTS[S.paint].hex; dctx.lineWidth = 16;
+      dctx.strokeStyle = PAINTS[S.paint].hex; dctx.lineWidth = SILS[S.sil].free ? 26 : 16;
       if(lastPt){
         dctx.beginPath(); dctx.moveTo(lastPt.x, lastPt.y); dctx.lineTo(x, y); dctx.stroke();
       } else {
@@ -374,16 +401,30 @@
   function onUp(){ drawing = false; lastPt = null; }
 
   /* ---------- 도구 선택 ---------- */
+  function syncFreeUI(){
+    const free = !!SILS[S.sil].free;
+    const fabLine = LP.$('couture-fabric-line');
+    if(fabLine) fabLine.hidden = free;
+    const paintLabel = LP.$('couture-paint-label');
+    if(paintLabel) paintLabel.textContent = free ? '그림·도장 색' : '도장 색';
+    canvas.setAttribute('aria-label', free ? '자유 도안 캔버스 (빈 화면)' : '옷 디자인 캔버스');
+  }
   function selectSil(id){
     if(!SILS[id] || S.sil === id) return;
     S.sil = id;
     clearDeco();
     needBase = true;
     document.querySelectorAll('#couture-silhouette .sil').forEach(c => c.classList.toggle('on', c.dataset.sil === id));
+    syncFreeUI();
+    if(SILS[id].free){
+      selectPattern('free');
+      LP.toast('✏️ 자유 도안! 붓으로 옷을 그리고 도장·패턴도 찍어 보세요!', 2200);
+    }
     LP.sfx.popSoft();
-    requestRender();
+    render();
   }
   function selectFabric(i){
+    if(SILS[S.sil].free) return;
     S.fabric = i; needBase = true;
     document.querySelectorAll('#couture-colors .swatch').forEach((el, k) => el.classList.toggle('on', k === i));
     requestRender();
@@ -412,14 +453,15 @@
   }
   function newOutfit(){
     clearDeco();
-    S.fabric = 1; S.paint = 1; S.pattern = 'stripe'; S.stamp = 'none';
+    S.fabric = 1; S.paint = 1; S.stamp = 'none';
     document.querySelectorAll('#couture-colors .swatch').forEach((el, k) => el.classList.toggle('on', k === S.fabric));
     document.querySelectorAll('#couture-paint .swatch').forEach((el, k) => el.classList.toggle('on', k === S.paint));
-    selectPattern('stripe');
+    S.pattern = SILS[S.sil].free ? 'free' : 'stripe';
+    selectPattern(S.pattern);
     needBase = true;
-    requestRender();
+    render();
     LP.sfx.popSoft();
-    LP.toast('새 옷 도화지 준비 완료! 👗✨');
+    LP.toast(SILS[S.sil].free ? '새 도화지 준비 완료! ✏️✨' : '새 옷 도화지 준비 완료! 👗✨');
   }
   function save(){
     render();
@@ -428,8 +470,10 @@
     const c = ex.getContext('2d');
     c.fillStyle = '#fffbf3'; c.fillRect(0, 0, CW, CH);
     c.drawImage(canvas, 0, 0);
+    LP.drawWatermark(c, CW, CH);
     LP.downloadCanvas(ex, 'paris-couture_' + S.sil + '_' + LP.fileStamp() + '.png');
     LP.sfx.sparkle();
+    LP.host.cheer('couture');
   }
 
   function buildSwatches(){
@@ -472,6 +516,7 @@
     oy = (CH - 450 * sc) / 2;
 
     buildSwatches();
+    syncFreeUI();
     document.querySelectorAll('#couture-silhouette .sil').forEach(b => LP.tap(b, () => selectSil(b.dataset.sil)));
     document.querySelectorAll('#couture-patterns .tool').forEach(b => LP.tap(b, () => selectPattern(b.dataset.pat)));
     document.querySelectorAll('#couture-stamps .stamp-btn').forEach(b => LP.tap(b, () => selectStamp(b.dataset.stamp)));
