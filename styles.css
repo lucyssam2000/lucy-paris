@@ -739,6 +739,10 @@ button:disabled{opacity:.42;cursor:default;}
   .tray-item{width:36px;height:36px;border-radius:11px;padding:2px;}
   .tray.easy .tray-item{width:52px;height:52px;}
   .tray.hard .tray-item{width:36px;height:36px;border-radius:11px;}
+  /* 루시 말풍선: 주문 카드 바로 아래 빈 곳에 띄워 난이도 줄·주문 카드를 가리지 않게 */
+  .host-shop .host-bubble{left:-6px;top:var(--bubble-top, 190px);transform-origin:left top;transform:translateY(-6px) scale(.72);}
+  .host-shop .host-bubble.show{transform:translateY(0) scale(1);}
+  .host-shop .host-bubble::after{display:none;}
 }
 #couture-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;}
 .swatches{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 2px;}

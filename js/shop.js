@@ -63,6 +63,15 @@
     const px = Math.floor(size) + 'px';
     el.box.style.width = px;
     el.box.style.height = px;
+    positionHostBubble();
+  }
+  /* 모바일: 난이도 줄이 루시 옆으로 올라갔으니, 루시 말풍선은 주문 카드 바로 아래 빈 곳에 띄워요 */
+  function positionHostBubble(){
+    const host = LP.$('host-shop');
+    if(!host || !el.order) return;
+    const hr = host.getBoundingClientRect(), or = el.order.getBoundingClientRect();
+    if(hr.height < 5 || or.height < 5) return;
+    host.style.setProperty('--bubble-top', Math.round(or.bottom - hr.top + 8) + 'px');
   }
   function scheduleLayout(){
     requestAnimationFrame(layoutBox);
@@ -393,6 +402,7 @@
     el.level = LP.$('shop-level');
     el.time = LP.$('shop-time');
     el.best = LP.$('shop-best');
+    el.order = LP.$('shop-order');
     el.orderGrid = LP.$('shop-order-grid');
     el.wrap = LP.$('shop-box-wrap');
     el.box = LP.$('shop-box');
@@ -432,7 +442,7 @@
   }
 
   LP.rooms.shop = {
-    enter(){ LP.sound.ensure(); scheduleLayout(); },
+    enter(){ LP.sound.ensure(); positionHostBubble(); scheduleLayout(); },
     leave(){
       if(drag){ if(drag.ghost) drag.ghost.remove(); drag = null; }
     },
