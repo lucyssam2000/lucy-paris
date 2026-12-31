@@ -601,7 +601,7 @@ button:disabled{opacity:.42;cursor:default;}
   #couture-silhouette{max-width:none;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));}
   .chip.sil{font-size:14px;padding:8px 8px 7px;}
   .couture-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);max-width:1420px;}
-  .couture-stage{width:min(100%, calc((100dvh - 175px) * 0.818));max-width:700px;}
+  .couture-stage{width:min(100%, calc((100dvh - 160px) * 0.818));max-width:760px;}
   .couture-ctrl{padding:14px 16px 16px;border-radius:22px;gap:10px;}
   .ctrl-line .ctrl-label{font-size:15px;}
   .shop-body{overflow-y:hidden;}
