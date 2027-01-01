@@ -1,6 +1,6 @@
 /* =========================================================
    👗 오뜨꾸뛰르 아틀리에 — couture.js
-   수채화 펜선 옷 도안 4종(원피스·트렌치코트·튀튀·베레모 셋업) + 자유 도안(빈 화면)
+   귀여운 빈 색칠 도안 4종(퍼프 원피스 · 아기곰 파리 코트 · 발레리나 튀튀 · 리본 베레모&케이프) + 자유 도안(빈 화면)
    원단 색 + 옷 안쪽에만 클리핑되는 패턴 브러시(스트라이프·도트·자유)
    + 모양 도장 톡톡(리본·꽃·하트·별·진주·에펠탑·나비) + PNG 저장
    ========================================================= */
@@ -22,10 +22,10 @@
 
   /* ---------- 옷 도안 (굵은 검정 아웃라인 · 속은 새하얀 빈 도안 · 900×1120) ---------- */
   const SILS = {
-    dress: { name: '클래식 원피스', art: 'dress' },
-    trench: { name: '파리 트렌치코트', art: 'trench' },
-    tutu: { name: '발레리나 튀튀', art: 'tutu' },
-    beret: { name: '베레모 셋업', art: 'beret' },
+    dress: { name: '어린이용 퍼프 원피스', art: 'dress' },
+    coat: { name: '아기곰 더블버튼 파리 코트', art: 'coat' },
+    tutu: { name: '발레리나 튀튀 드레스', art: 'tutu' },
+    beret: { name: '리본 베레모·케이프 세트', art: 'beret' },
     free: { name: '자유 도안 (빈 화면)', free: true }
   };
   const artCache = {};      // art id -> { id, ink, mask, bbox }
@@ -523,7 +523,7 @@
     loadArt('dress').then(rec => {
       if(S.sil === 'dress'){ curArt = rec; needBase = true; render(); }
     }).catch(e => console.warn(e));
-    loadArt('trench'); loadArt('tutu'); loadArt('beret');
+    loadArt('coat'); loadArt('tutu'); loadArt('beret');
     LP.loadImg('assets/room-atelier.webp').catch(() => {});
   }
 

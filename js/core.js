@@ -269,12 +269,15 @@
     },
     swoosh(){ noise({ dur: .22, vol: .08, type: 'bandpass', f: 480, f2: 2100, q: 1.2 }); },
     door(){
-      // 파란 문 열림: 낮은 끼익 + 톡
-      tone({ f: 210, f2: 128, type: 'sawtooth', dur: .42, vol: .10, lp: 900, lp2: 420, q: 1.4 });
-      tone({ f: 150, f2: 96, type: 'triangle', dur: .38, vol: .14 });
-      noise({ dur: .2, vol: .05, type: 'bandpass', f: 700, f2: 1400, q: 1.6, delay: .05 });
-      tone({ f: 520, f2: 260, type: 'sine', dur: .1, vol: .2, delay: .34 });
-      noise({ dur: .04, vol: .1, type: 'lowpass', f: 900, delay: .34 });
+      // 🚪 입장 — 부드럽고 다정한 초인종 「띵동~」 (거친 소리·삐걱 0, 맑은 사인 종소리만)
+      const bell = (f, delay, vol) => {
+        tone({ f, type: 'sine', dur: 1.15, vol, delay, attack: 0.022 });
+        tone({ f: f * 2, type: 'sine', dur: 0.55, vol: vol * 0.22, delay, attack: 0.015 });
+        tone({ f: f * 3, type: 'sine', dur: 0.3, vol: vol * 0.07, delay, attack: 0.012 });
+        tone({ f: f / 2, type: 'sine', dur: 0.72, vol: vol * 0.3, delay, attack: 0.035 });
+      };
+      bell(659.25, 0, 0.17);      // 딩~ (미)
+      bell(523.25, 0.36, 0.155);  // 동~ (도)
     },
     // 바게트 싹둑
     crunch(){
@@ -382,8 +385,47 @@
       noise({ dur: .05, vol: .12, type: 'lowpass', f: 1100 });
       tone({ f: 880, type: 'sine', dur: .07, vol: .06, delay: .03 });
     },
+    // 🖌️ 수채화 붓 슥슥 — 물기를 머금은 부드러운 붓결 (쇠소리·삐걱 0)
     brush(){
-      noise({ dur: .05, vol: .035, type: 'bandpass', f: 1700, q: 1.1, attack: .01 });
+      const d = 0.9 + Math.random() * 0.25;
+      noise({ dur: 0.2 * d, vol: 0.06, type: 'bandpass', f: 760 * d, f2: 1220 * d, q: 0.62, attack: 0.06 });
+      noise({ dur: 0.16 * d, vol: 0.03, type: 'bandpass', f: 2100 * d, f2: 2900 * d, q: 0.7, attack: 0.05 });
+      noise({ dur: 0.15 * d, vol: 0.024, type: 'lowpass', f: 430, attack: 0.045 });
+    },
+    // 👟 샹젤리제 발걸음 — 포근한 한 걸음 + 멀리 바람
+    step(alt){
+      const f = alt ? 172 : 150;
+      tone({ f, f2: 92, type: 'sine', dur: 0.11, vol: 0.13, attack: 0.004, lp: 520 });
+      noise({ dur: 0.05, vol: 0.045, type: 'bandpass', f: alt ? 660 : 530, q: 0.9, attack: 0.003 });
+      noise({ dur: 0.5, vol: 0.022, type: 'bandpass', f: 520, f2: 900, q: 0.5, attack: 0.18 });
+    },
+    breeze(){
+      noise({ dur: 0.7, vol: 0.035, type: 'bandpass', f: 480, f2: 1050, q: 0.55, attack: 0.25 });
+      noise({ dur: 0.5, vol: 0.02, type: 'highpass', f: 3600, attack: 0.22, delay: 0.1 });
+    },
+    // 🧻 포장지 사르르
+    paperFold(){
+      noise({ dur: 0.26, vol: 0.07, type: 'bandpass', f: 1900, f2: 950, q: 0.8, attack: 0.05 });
+      noise({ dur: 0.16, vol: 0.035, type: 'highpass', f: 3200, attack: 0.04, delay: 0.04 });
+    },
+    // 🎁 뚜껑 닫기 톡
+    lidClose(){
+      tone({ f: 260, f2: 150, type: 'sine', dur: 0.11, vol: 0.2, lp: 900 });
+      noise({ dur: 0.05, vol: 0.06, type: 'lowpass', f: 1000, attack: 0.004 });
+    },
+    // 🎀 새틴 리본 스르륵
+    satinTie(){
+      noise({ dur: 0.34, vol: 0.05, type: 'bandpass', f: 1700, f2: 3600, q: 1.3, attack: 0.09 });
+      noise({ dur: 0.24, vol: 0.025, type: 'highpass', f: 5200, attack: 0.06, delay: 0.06 });
+      tone({ f: 880, type: 'sine', dur: 0.35, vol: 0.045, delay: 0.16 });
+    },
+    // 🤍 까멜리아 달기 — 맑고 포근한 종소리
+    camellia(){
+      [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+        tone({ f, type: 'sine', dur: 0.95, vol: 0.11 - i * 0.015, delay: i * 0.075, attack: 0.02 });
+        tone({ f: f * 2, type: 'sine', dur: 0.4, vol: 0.022, delay: i * 0.075, attack: 0.015 });
+      });
+      noise({ dur: 0.4, vol: 0.025, type: 'highpass', f: 5600, attack: 0.1, delay: 0.12 });
     },
     // 따르기 루프 (시작/정지)
     pourLoop(){
@@ -473,7 +515,7 @@
   };
 
   /* =========================================================
-     호스트 루시 — 5개 방 코너에 상시 동행 (말풍선 + 박수, AI 음성 없음!)
+     호스트 루시 — 6개 방 코너에 상시 동행 (말풍선 + 박수, AI 음성 없음!)
      ========================================================= */
   const HOST_LINES = {
     cafe: {
@@ -495,9 +537,13 @@
     shop: {
       hello: ['봉주르! 선물 상자를 채워 볼까? 🎁', '봉주르! 주문 카드를 잘 보고 담아 줘 ✨'],
       cheer: ['정말 잘한다 👏', '와, 파리지앵 같아!', '봉주르! 완벽한 포장이야! 🎀']
+    },
+    champs: {
+      hello: ['봉주르! 샹젤리제로 쇼핑 가 볼까? 🛍️', '봉주르! 예쁜 가방이 잔뜩 있어! ✨'],
+      cheer: ['와, 파리지앵 같아!', '정말 잘한다 👏', '완벽한 선물이야! 🤍', '파리 부티크 마담 같아! 🛍️']
     }
   };
-  const HOST_ROOMS = ['cafe', 'snap', 'art', 'couture', 'shop'];
+  const HOST_ROOMS = ['cafe', 'snap', 'art', 'couture', 'shop', 'champs'];
   const hostTimers = {};
 
   LP.host = {
@@ -711,7 +757,7 @@
   /* =========================================================
      화면 이동
      ========================================================= */
-  const SCREENS = ['entry','hub','cafe','snap','art','couture','shop'];
+  const SCREENS = ['entry','hub','cafe','snap','art','couture','shop','champs'];
   LP.current = 'entry';
   LP.go = function(name, opts){
     if(SCREENS.indexOf(name) < 0) name = 'entry';

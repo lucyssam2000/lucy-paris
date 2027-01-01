@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f6ead8">
 <title>🇫🇷 루시의 파리 에어비앤비 — 수채화 파리 집 놀이방</title>
-<meta name="description" content="수채화로 그려진 파리의 하얀 오스만 집에서 노는 힐링 놀이방! 🥖 잠봉뵈르 &amp; 휘핑 코코아 · 📸 파리 스냅사진관 · 🎨 몽마르트 미술방(모나리자 따라 그리기) · 👗 오뜨꾸뛰르 아틀리에.">
+<meta name="description" content="수채화로 그려진 파리의 하얀 오스만 집에서 노는 힐링 놀이방! 🥖 잠봉뵈르 &amp; 휘핑 코코아 · 📸 파리 스냅사진관 · 🎨 몽마르트 미술방(모나리자 따라 그리기 · 페인트 붓기) · 👗 오뜨꾸뛰르 아틀리에 · 🎁 디저트 기념품샵 · 🛍️ 샹젤리제 쇼핑거리(명품 가방 100종 · 흰색 까멜리아 포장).">
 <meta property="og:title" content="🇫🇷 루시의 파리 에어비앤비">
-<meta property="og:description" content="수채화 파리 집의 다섯 방에서 놀아요 — 블랑제리 카페 · 파리 스냅사진관 · 몽마르트 미술방 · 오뜨꾸뛰르 아틀리에 · 디저트 기념품샵">
+<meta property="og:description" content="수채화 파리 집의 여섯 방에서 놀아요 — 블랑제리 카페 · 파리 스냅사진관 · 몽마르트 미술방 · 오뜨꾸뛰르 아틀리에 · 디저트 기념품샵 · 샹젤리제 쇼핑거리">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lucyssam2000.github.io/lucy-paris/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%9D%EF%B8%8F%3C/text%3E%3C/svg%3E">
@@ -18,7 +18,7 @@
 @font-face{font-family:'Jua';src:url('assets/Jua-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
 @font-face{font-family:'Pretendard';src:url('assets/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
 </style>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3.0">
 </head>
 <body>
 <audio id="bgm" src="assets/bossa.mp3" loop preload="auto"></audio>
@@ -65,7 +65,7 @@
       <div class="entry-sign">
         <div class="entry-kicker">🗝️ 르 마레, 파리</div>
         <h1 class="entry-title">🇫🇷 루시의 파리<br>에어비앤비</h1>
-        <p class="entry-sub">수채화 파리 집, 네 개의 방으로 놀러 오세요</p>
+        <p class="entry-sub">수채화 파리 집, 여섯 개의 방으로 놀러 오세요</p>
       </div>
     </div>
     <footer class="entry-foot">
@@ -76,7 +76,7 @@
 </section>
 
 <!-- ======================================================
-     2. 살롱(허브) — 4개 방으로 들어가는 아늑한 거실
+     2. 살롱(허브) — 6개 방으로 들어가는 아늑한 거실
      ====================================================== -->
 <section id="screen-hub" class="screen" data-screen="hub">
   <header class="room-bar">
@@ -111,7 +111,7 @@
           <span class="rc-tape" aria-hidden="true"></span>
           <span class="rc-emoji">🎨</span>
           <span class="rc-name">몽마르트 미술방</span>
-          <span class="rc-sub">모나리자 따라 그리기</span>
+          <span class="rc-sub">모나리자 · 페인트 붓기</span>
         </button>
         <button class="room-card rc-couture" data-go="couture" type="button">
           <span class="rc-tape" aria-hidden="true"></span>
@@ -122,10 +122,14 @@
         <button class="room-card rc-shop" data-go="shop" type="button">
           <span class="rc-tape" aria-hidden="true"></span>
           <span class="rc-emoji">🎁</span>
-          <span class="rc-shop-text">
-            <span class="rc-name">디저트 기념품샵</span>
-            <span class="rc-sub">파리 디저트 3×3 담기 퍼즐 · 리본 포장</span>
-          </span>
+          <span class="rc-name">디저트 기념품샵</span>
+          <span class="rc-sub">3×3 담기 퍼즐 · 리본 포장</span>
+        </button>
+        <button class="room-card rc-champs" data-go="champs" type="button">
+          <span class="rc-tape" aria-hidden="true"></span>
+          <span class="rc-emoji">🛍️</span>
+          <span class="rc-name">샹젤리제 쇼핑거리</span>
+          <span class="rc-sub">개선문 산책 · 가방 100종</span>
         </button>
       </div>
       <div class="hub-foot">마음 가는 방을 톡 눌러 들어가 보세요 ✨</div>
@@ -310,7 +314,7 @@
           <div class="art-stage" id="art-stage">
             <img id="art-bg-img" class="art-under-img" alt="" draggable="false" hidden>
             <img id="art-guide-img" class="art-guide-img" src="assets/mona-lisa-trace.webp" alt="따라 그리기 반투명 선화 가이드" draggable="false" hidden>
-            <canvas id="art-canvas" width="750" height="1120" aria-label="그림 그리는 캔버스"></canvas>
+            <canvas id="art-canvas" width="900" height="960" aria-label="그림 그리는 캔버스"></canvas>
           </div>
         </div>
         <div class="guide-row" id="art-guide-row" hidden>
@@ -323,6 +327,7 @@
         <div class="palette" id="art-palette" role="listbox" aria-label="색깔 팔레트"></div>
         <div class="btn-row art-actions">
           <button id="art-size" class="ghost-btn" type="button">🖌️ 보통</button>
+          <button id="art-bucket" class="ghost-btn art-bucket" type="button" aria-pressed="false">🪣 페인트 붓기</button>
           <button id="art-undo" class="ghost-btn" type="button">↩️ 되돌리기</button>
           <button id="art-clear" class="ghost-btn" type="button">🗑️ 모두 지우기</button>
           <button id="art-save" class="primary-btn" type="button">💾 저장</button>
@@ -346,15 +351,15 @@
     <img class="room-bg" src="assets/room-atelier.webp" alt="" draggable="false">
     <div class="room-grid couture-grid">
       <div class="stage-col">
-        <div class="chip-row" id="couture-silhouette">
-          <button class="chip sil on" type="button" data-sil="dress"><span class="ci">👗</span>클래식 원피스</button>
-          <button class="chip sil" type="button" data-sil="trench"><span class="ci">🧥</span>파리 트렌치코트</button>
-          <button class="chip sil" type="button" data-sil="tutu"><span class="ci">🩰</span>발레리나 튜튀</button>
-          <button class="chip sil" type="button" data-sil="beret"><span class="ci">🎩</span>베레모 셋업</button>
-          <button class="chip sil sil-free" type="button" data-sil="free"><span class="ci">✏️</span>자유 도안 (빈 화면)</button>
+        <div class="chip-row" id="couture-silhouette" role="tablist" aria-label="옷 도안 고르기">
+          <button class="chip sil on" type="button" data-sil="dress" aria-label="어린이용 퍼프 원피스 도안"><span class="ci">👗</span>퍼프 원피스</button>
+          <button class="chip sil" type="button" data-sil="coat" aria-label="아기곰 더블버튼 파리 코트 도안"><span class="ci">🧸</span>아기곰 코트</button>
+          <button class="chip sil" type="button" data-sil="tutu" aria-label="발레리나 튀튀 드레스 도안"><span class="ci">🩰</span>튀튀 드레스</button>
+          <button class="chip sil" type="button" data-sil="beret" aria-label="리본 베레모와 케이프 세트 도안"><span class="ci">🎀</span>베레모 케이프</button>
+          <button class="chip sil sil-free" type="button" data-sil="free" aria-label="자유 도안 빈 화면"><span class="ci">✏️</span>자유 도안</button>
         </div>
         <div class="couture-stage" id="couture-stage">
-          <canvas id="couture-canvas" width="900" height="1100" aria-label="오뜨꾸뛰르 옷 디자인 캔버스"></canvas>
+          <canvas id="couture-canvas" width="900" height="1120" aria-label="오뜨꾸뛰르 옷 디자인 캔버스"></canvas>
           <div class="stage-fx" id="couture-fx" aria-hidden="true"></div>
         </div>
       </div>
@@ -469,12 +474,97 @@
   </div>
 </section>
 
-<script src="js/core.js"></script>
-<script src="js/cafe.js"></script>
-<script src="js/snap.js"></script>
-<script src="js/art.js"></script>
-<script src="js/couture.js"></script>
-<script src="js/shop.js"></script>
-<script src="js/main.js"></script>
+
+<!-- ======================================================
+     3-6. 🛍️ 샹젤리제 쇼핑거리 — 개선문 산책 → 명품 가방 100종 → 🤍 까멜리아 포장
+     ====================================================== -->
+<section id="screen-champs" class="screen room" data-screen="champs">
+  <header class="room-bar">
+    <button class="home-btn" data-home type="button">← 다른 방으로</button>
+    <h2 class="room-title">🛍️ 샹젤리제 쇼핑거리</h2>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body room-body champs-body">
+    <div class="champs-stage" id="champs-stage" data-stage="walk">
+
+      <!-- Stage A · 개선문에서 부티크까지 1인칭 산책 -->
+      <div class="champs-panel champs-walk" id="champs-walk-panel">
+        <div class="cw-scene" id="cw-scene" data-walk="0">
+          <img class="cw-layer cw-arc" src="assets/champs-arc.webp" alt="크림빛 오스만 건물과 가로수 사이로 우뚝 선 파리 개선문 수채화" draggable="false">
+          <img class="cw-layer cw-walkimg" src="assets/champs-walk.webp" alt="플라타너스 가로수와 핑크 차양 부티크가 늘어선 샹젤리제 거리 수채화" draggable="false">
+          <img class="cw-layer cw-boutique" src="assets/bg-paris-boutique.webp" alt="샹젤리제의 다정한 파리 부티크 쇼윈도 수채화" draggable="false">
+          <div class="cw-glow" aria-hidden="true"></div>
+          <div class="cw-petals" id="cw-petals" aria-hidden="true"></div>
+          <div class="cw-cap" id="cw-cap">🗼 개선문 앞, 샹젤리제의 시작!</div>
+          <div class="cw-progress" aria-hidden="true"><i id="cw-progress-fill"></i></div>
+          <div class="cw-count" id="cw-count">🚶 0 / 6</div>
+        </div>
+        <div class="cw-ctrls">
+          <button id="cw-walk-btn" class="primary-btn cw-walk-btn" type="button">🚶 걸어가기</button>
+          <button id="cw-auto-btn" class="ghost-btn cw-auto-btn" type="button" aria-pressed="false">✨ 자동 산책</button>
+        </div>
+      </div>
+
+      <!-- Stage B · 오늘의 진열 (100종 중 랜덤 10개) -->
+      <div class="champs-panel champs-shelf-panel" id="champs-shelf-panel" hidden>
+        <div class="cs-head">
+          <div class="cs-title">🛍️ 오늘의 진열 <small>100종 중 랜덤 10개</small></div>
+          <button id="cs-refresh" class="chip cs-refresh" type="button">🔄 다른 가방 보기</button>
+        </div>
+        <div class="cs-grid" id="cs-grid"></div>
+        <div class="cs-hint">마음에 드는 가방을 톡 눌러 골라 보세요 ✨</div>
+      </div>
+
+      <!-- Stage C · 🤍 흰색 까멜리아 선물 포장 -->
+      <div class="champs-panel champs-wrap-panel" id="champs-wrap-panel" hidden>
+        <div class="cwr-head">
+          <canvas class="cwr-thumb" id="cwr-thumb" width="132" height="132" aria-hidden="true"></canvas>
+          <div class="cwr-headtext">
+            <div class="cwr-kicker">🤍 흰색 까멜리아 선물 포장</div>
+            <div class="cwr-picked" id="cwr-picked">가방을 골라 주세요</div>
+          </div>
+        </div>
+        <div class="cwr-stage" id="cwr-stage" data-step="0">
+          <img class="cwr-box cwr-open" src="assets/champ-box-open.webp" alt="포장지가 담긴 아이보리 선물 상자" draggable="false">
+          <div class="cwr-tissue" aria-hidden="true"></div>
+          <img class="cwr-box cwr-closed" src="assets/champ-box-closed.webp" alt="뚜껑이 닫힌 아이보리 선물 상자" draggable="false">
+          <img class="cwr-box cwr-tied" src="assets/champ-box-tied.webp" alt="검정 새틴 리본을 묶은 선물 상자" draggable="false">
+          <img class="cwr-box cwr-final" src="assets/champ-box-final.webp" alt="흰색 까멜리아를 단 선물 상자" draggable="false">
+          <img class="cwr-camellia" id="cwr-camellia" src="assets/champ-camellia.webp" alt="흰색 까멜리아 꽃" draggable="false">
+          <div class="cwr-fx" id="cwr-fx" aria-hidden="true"></div>
+        </div>
+        <div class="cwr-steps" id="cwr-steps" aria-label="포장 순서">
+          <span class="cwr-step" data-w="1">1 포장지</span>
+          <span class="cwr-step" data-w="2">2 뚜껑</span>
+          <span class="cwr-step" data-w="3">3 리본</span>
+          <span class="cwr-step" data-w="4">4 까멜리아</span>
+        </div>
+        <div class="cwr-ctrls" id="cwr-ctrls">
+          <button id="cwr-next" class="primary-btn cwr-next" type="button">🧻 포장지 접기</button>
+          <button id="cwr-back" class="ghost-btn" type="button">🛍️ 다른 가방 고르기</button>
+        </div>
+        <div class="cwr-done" id="cwr-done" hidden>
+          <div class="cwr-done-title">🤍 까멜리아 선물 포장 완성!</div>
+          <div class="cwr-done-name" id="cwr-done-name"></div>
+          <div class="btn-row">
+            <button id="cwr-again" class="primary-btn" type="button">🔄 새로 고르기</button>
+            <button id="cwr-rewalk" class="ghost-btn" type="button">🚶 샹젤리제 다시 걷기</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="room-notice champs-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
+  </div>
+</section>
+
+<script src="js/core.js?v=3.0"></script>
+<script src="js/cafe.js?v=3.0"></script>
+<script src="js/snap.js?v=3.0"></script>
+<script src="js/art.js?v=3.0"></script>
+<script src="js/couture.js?v=3.0"></script>
+<script src="js/shop.js?v=3.0"></script>
+<script src="js/champs.js?v=3.0"></script>
+<script src="js/main.js?v=3.0"></script>
 </body>
 </html>
