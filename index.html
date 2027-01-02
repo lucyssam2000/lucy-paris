@@ -18,7 +18,7 @@
 @font-face{font-family:'Jua';src:url('assets/Jua-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
 @font-face{font-family:'Pretendard';src:url('assets/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
 </style>
-<link rel="stylesheet" href="styles.css?v=3.0">
+<link rel="stylesheet" href="styles.css?v=3.1">
 </head>
 <body>
 <audio id="bgm" src="assets/bossa.mp3" loop preload="auto"></audio>
@@ -487,21 +487,20 @@
   <div class="screen-body room-body champs-body">
     <div class="champs-stage" id="champs-stage" data-stage="walk">
 
-      <!-- Stage A · 개선문에서 부티크까지 1인칭 산책 -->
+      <!-- Stage A · 개선문 → 샹젤리제 → 생제르맹 → 명품 가방 부티크 65초 수채화 파노라마 산책 -->
       <div class="champs-panel champs-walk" id="champs-walk-panel">
-        <div class="cw-scene" id="cw-scene" data-walk="0">
-          <img class="cw-layer cw-arc" src="assets/champs-arc.webp" alt="크림빛 오스만 건물과 가로수 사이로 우뚝 선 파리 개선문 수채화" draggable="false">
-          <img class="cw-layer cw-walkimg" src="assets/champs-walk.webp" alt="플라타너스 가로수와 핑크 차양 부티크가 늘어선 샹젤리제 거리 수채화" draggable="false">
-          <img class="cw-layer cw-boutique" src="assets/bg-paris-boutique.webp" alt="샹젤리제의 다정한 파리 부티크 쇼윈도 수채화" draggable="false">
+        <div class="cw-scene" id="cw-scene" data-arrived="0">
+          <div class="cw-track" id="cw-track">
+            <img class="cw-strip" src="assets/champs-pano.webp" alt="개선문에서 시작해 샹젤리제의 고풍스러운 부티크, 클래식 카페와 금빛 파티세리, 생제르맹 골동품 상점을 지나 명품 가방 부티크까지 이어지는 파리 수채화 파노라마" draggable="false">
+          </div>
           <div class="cw-glow" aria-hidden="true"></div>
           <div class="cw-petals" id="cw-petals" aria-hidden="true"></div>
           <div class="cw-cap" id="cw-cap">🗼 개선문 앞, 샹젤리제의 시작!</div>
-          <div class="cw-progress" aria-hidden="true"><i id="cw-progress-fill"></i></div>
-          <div class="cw-count" id="cw-count">🚶 0 / 6</div>
+          <div class="cw-tip" id="cw-tip">👆 좌우로 밀어 둘러보기</div>
         </div>
         <div class="cw-ctrls">
-          <button id="cw-walk-btn" class="primary-btn cw-walk-btn" type="button">🚶 걸어가기</button>
-          <button id="cw-auto-btn" class="ghost-btn cw-auto-btn" type="button" aria-pressed="false">✨ 자동 산책</button>
+          <button id="cw-enter-btn" class="primary-btn cw-enter-btn" type="button">👜 명품 가방 가게 들어가기</button>
+          <button id="cw-pause-btn" class="ghost-btn cw-pause-btn" type="button" aria-pressed="true">⏸️ 잠깐 멈추기</button>
         </div>
       </div>
 
@@ -525,8 +524,9 @@
           </div>
         </div>
         <div class="cwr-stage" id="cwr-stage" data-step="0">
-          <img class="cwr-box cwr-open" src="assets/champ-box-open.webp" alt="포장지가 담긴 아이보리 선물 상자" draggable="false">
-          <div class="cwr-tissue" aria-hidden="true"></div>
+          <img class="cwr-box cwr-open" src="assets/champ-box-open.webp" alt="티슈 포장지가 담긴 아이보리 선물 상자" draggable="false">
+          <div class="cwr-bagwell" id="cwr-bagwell" aria-hidden="true"><canvas id="cwr-bag" width="520" height="520"></canvas></div>
+          <div class="cwr-shine" id="cwr-shine" aria-hidden="true"></div>
           <img class="cwr-box cwr-closed" src="assets/champ-box-closed.webp" alt="뚜껑이 닫힌 아이보리 선물 상자" draggable="false">
           <img class="cwr-box cwr-tied" src="assets/champ-box-tied.webp" alt="검정 새틴 리본을 묶은 선물 상자" draggable="false">
           <img class="cwr-box cwr-final" src="assets/champ-box-final.webp" alt="흰색 까멜리아를 단 선물 상자" draggable="false">
@@ -534,13 +534,13 @@
           <div class="cwr-fx" id="cwr-fx" aria-hidden="true"></div>
         </div>
         <div class="cwr-steps" id="cwr-steps" aria-label="포장 순서">
-          <span class="cwr-step" data-w="1">1 포장지</span>
+          <span class="cwr-step" data-w="1">1 가방 담기</span>
           <span class="cwr-step" data-w="2">2 뚜껑</span>
           <span class="cwr-step" data-w="3">3 리본</span>
           <span class="cwr-step" data-w="4">4 까멜리아</span>
         </div>
         <div class="cwr-ctrls" id="cwr-ctrls">
-          <button id="cwr-next" class="primary-btn cwr-next" type="button">🧻 포장지 접기</button>
+          <button id="cwr-next" class="primary-btn cwr-next" type="button">👜 상자에 담기</button>
           <button id="cwr-back" class="ghost-btn" type="button">🛍️ 다른 가방 고르기</button>
         </div>
         <div class="cwr-done" id="cwr-done" hidden>
@@ -558,13 +558,13 @@
   </div>
 </section>
 
-<script src="js/core.js?v=3.0"></script>
-<script src="js/cafe.js?v=3.0"></script>
-<script src="js/snap.js?v=3.0"></script>
-<script src="js/art.js?v=3.0"></script>
-<script src="js/couture.js?v=3.0"></script>
-<script src="js/shop.js?v=3.0"></script>
-<script src="js/champs.js?v=3.0"></script>
-<script src="js/main.js?v=3.0"></script>
+<script src="js/core.js?v=3.1"></script>
+<script src="js/cafe.js?v=3.1"></script>
+<script src="js/snap.js?v=3.1"></script>
+<script src="js/art.js?v=3.1"></script>
+<script src="js/couture.js?v=3.1"></script>
+<script src="js/shop.js?v=3.1"></script>
+<script src="js/champs.js?v=3.1"></script>
+<script src="js/main.js?v=3.1"></script>
 </body>
 </html>
