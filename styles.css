@@ -1177,3 +1177,8 @@ button:disabled{opacity:.42;cursor:default;}
   .cwr-done .primary-btn{font-size:17px;padding:13px 16px 12px;}
   .cwr-done .ghost-btn{font-size:15px;padding:12px 14px 11px;}
 }
+
+/* 📵 롱프레스(길게 누르기) 이미지 저장·복사 메뉴 방지 — 모든 요소·모든 방 (입력칸만 글자 선택 허용) */
+html, body, body *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+img, svg, canvas{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+input, textarea, [contenteditable="true"]{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;}
