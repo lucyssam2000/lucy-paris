@@ -1181,6 +1181,8 @@
     S.drink.pouring = false;
     if(S.pourLoop){ S.pourLoop.stop(); S.pourLoop = null; }
   }
+  // 🔇 v3.2 — 소리 OFF·앱 숨김·종료 시 따르기 루프까지 즉시 정지
+  if(LP.sound && LP.sound.addStopper) LP.sound.addStopper(stopPour);
   function finishDrink(){
     const D = S.drink;
     if(D.done){ // 마셔 보기: 빨대 탁! + 쪽쪽쪽 + 꿀꺽꿀꺽 ASMR

@@ -170,21 +170,23 @@
      사운드 — 🎵 음악(BGM) / 🔊 효과음(SFX) 완전 분리
      ========================================================= */
   const Sound = LP.sound = {
-    sfxOn: true,
-    musicOn: true,
+    sfxOn: false,            // 🔇 v3.2 — 모든 앱은 소리 OFF에서 시작 (사용자가 직접 켤 때만)
+    musicOn: false,
     ctx: null,
     master: null,
+    masterBase: 1.0,
     bgm: null,
     bgmVol: 0.20,
     _noise: null,
     musicListeners: [],
+    stoppers: [],            // 바람·따르기 루프 등 "계속 나는 소리" 정지 함수 목록
     init(){
       if(this.ctx) return this.ctx;
       const AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return null;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 1.0;
+      this.master.gain.value = this.masterBase;
       this.master.connect(this.ctx.destination);
       this.bgm = document.getElementById('bgm');
       if(this.bgm){ this.bgm.volume = this.bgmVol; }
@@ -192,7 +194,8 @@
     },
     ensure(){
       const c = this.init();
-      if(c && c.state === 'suspended') c.resume().catch(() => {});
+      // 🔇 v3.2 — 소리·음악이 모두 OFF면 깨우지 않는다 (방에 들어올 때 자동 재개 방지)
+      if(c && c.state === 'suspended' && (this.sfxOn || this.musicOn)) c.resume().catch(() => {});
       return c;
     },
     noiseBuffer(){
@@ -206,8 +209,41 @@
       return buf;
     }
   };
-  Sound.sfxOn = LP.store.get('sfx', true) !== false;
-  Sound.musicOn = LP.store.get('music', true) !== false;
+  // 🔇 v3.2 — 이전에 저장된 '켬' 상태는 무시한다. 페이지를 열면 늘 소리 OFF로 시작.
+  Sound.sfxOn = false;
+  Sound.musicOn = false;
+
+  /* ---------- 🔇 v3.2 — 모든 소리 즉시 정지 도우미 ---------- */
+  Sound.addStopper = function(fn){
+    if(typeof fn === 'function' && this.stoppers.indexOf(fn) < 0) this.stoppers.push(fn);
+  };
+  Sound.stopAllLoops = function(){
+    this.stoppers.slice().forEach(fn => { try{ fn(); }catch(e){ console.error(e); } });
+  };
+  Sound.muteMaster = function(v){
+    if(!this.ctx || !this.master) return;
+    try{
+      const t = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setValueAtTime(v, t);
+      this.master.gain.value = v;
+    }catch(e){}
+  };
+  // 🔇 앱을 나가거나 숨기거나 닫을 때: <audio> 정지 · 루프 정지 · 마스터 0 · 컨텍스트 suspend · 플래그 OFF
+  Sound.silenceAll = function(){
+    document.querySelectorAll('audio').forEach(a => {
+      try{ a.pause(); }catch(e){}
+      try{ a.currentTime = 0; }catch(e){}
+    });
+    try{ this.stopAllLoops(); }catch(e){}
+    this.muteMaster(0);
+    try{ if(this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); }catch(e){}
+    Sound.sfxOn = false; Sound.musicOn = false;
+    try{ this.syncButtons(); }catch(e){}
+  };
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) Sound.silenceAll(); });
+  window.addEventListener('pagehide', function(){ Sound.silenceAll(); });
+  window.addEventListener('beforeunload', function(){ Sound.silenceAll(); });
 
   function ctxIfOn(){
     if(!Sound.sfxOn) return null;
@@ -451,12 +487,10 @@
         stop(){
           if(stopped) return; stopped = true;
           clearInterval(dropTimer);
-          try{
-            g.gain.cancelScheduledValues(c.currentTime);
-            g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), c.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + .12);
-            src.stop(c.currentTime + .16);
-          }catch(e){}
+          try{ g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(0, c.currentTime); }catch(e){}
+          try{ src.stop(); }catch(e){}
+          try{ src.disconnect(); }catch(e){}
+          try{ g.disconnect(); }catch(e){}
         }
       };
     }
@@ -488,16 +522,29 @@
     Sound.musicOn = !Sound.musicOn;
     this.init();
     LP.store.set('music', Sound.musicOn);
-    if(Sound.musicOn) this.playBgm();
-    else if(Sound.bgm) Sound.bgm.pause();
+    if(Sound.musicOn){
+      this.playBgm();
+    } else if(Sound.bgm){
+      try{ Sound.bgm.pause(); }catch(e){}
+      try{ Sound.bgm.currentTime = 0; }catch(e){}
+    }
     Sound.musicListeners.forEach(fn => { try{ fn(Sound.musicOn); }catch(e){ console.error(e); } });
     this.syncButtons();
-    LP.sfx.tick();
+    if(Sound.sfxOn) LP.sfx.tick();
   };
   Sound.toggleSfx = function(){
     Sound.sfxOn = !Sound.sfxOn;
     this.init();
     LP.store.set('sfx', Sound.sfxOn);
+    if(Sound.sfxOn){
+      try{ if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }catch(e){}
+      this.muteMaster(this.masterBase);
+    } else {
+      // 효과음 OFF → 바람 앰비언트·따르기 루프까지 전부 즉시 정지하고 소리 문을 닫는다
+      this.stopAllLoops();
+      this.muteMaster(0);
+      try{ if(this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); }catch(e){}
+    }
     this.syncButtons();
     if(Sound.sfxOn) LP.sfx.tick();
   };
@@ -778,12 +825,11 @@
     }
   };
   LP.initNav = function(){
-    // 첫 사용자 제스처에서 오디오 깨우기 + BGM 시작
+    // 첫 사용자 제스처에서 오디오 깨우기 — 🔇 v3.2: 자동으로 음악·소리를 켜지 않는다
     let unlocked = false;
     const unlock = () => {
       if(unlocked) return; unlocked = true;
-      Sound.ensure();
-      Sound.playBgm();
+      if(Sound.sfxOn) Sound.ensure();
     };
     window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
     window.addEventListener('keydown', unlock, { capture: true });

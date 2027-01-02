@@ -92,6 +92,7 @@
   function startAmb(){
     if(amb) return;
     if(!LP.sound.sfxOn) return;
+    if(document.hidden) return;   // 🔇 화면이 숨겨진 동안에는 시작하지 않는다
     const c = LP.sound.ensure();
     if(!c) return;
     try{
@@ -107,17 +108,18 @@
       amb = { src: src, g: g, lfo: lfo };
     }catch(e){ amb = null; }
   }
+  // 🔇 v3.2 — 즉시 정지: 게인 0 + 소스·LFO stop + 연결 해제 (페이드 중 누수가 남지 않게)
   function stopAmb(){
     if(!amb) return;
     const c = LP.sound.ctx; const a = amb; amb = null;
-    try{
-      a.g.gain.cancelScheduledValues(c.currentTime);
-      a.g.gain.setValueAtTime(Math.max(0.0001, a.g.gain.value), c.currentTime);
-      a.g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.45);
-      a.src.stop(c.currentTime + 0.55);
-      a.lfo.stop(c.currentTime + 0.55);
-    }catch(e){}
+    try{ a.g.gain.cancelScheduledValues(c.currentTime); a.g.gain.setValueAtTime(0, c.currentTime); }catch(e){}
+    try{ a.src.stop(); }catch(e){}
+    try{ a.lfo.stop(); }catch(e){}
+    try{ a.src.disconnect(); }catch(e){}
+    try{ a.lfo.disconnect(); }catch(e){}
+    try{ a.g.disconnect(); }catch(e){}
   }
+  if(LP.sound && LP.sound.addStopper) LP.sound.addStopper(stopAmb);
 
   /* =========================================================
      가방 색 입히기 — 캔버스 'color' 블렌드 + 작은 금장(하드웨어)만 살려 색 변형
